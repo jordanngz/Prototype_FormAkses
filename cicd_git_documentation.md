@@ -14,7 +14,7 @@ Langkah-langkah di bawah ini harus dijalankan oleh *Lead Programmer* atau *DevOp
 git init
 
 # 2. Tambahkan Remote URL (GitHub/GitLab/Bitbucket)
-git remote add origin https://github.com/perusahaan/form-acces.git
+git remote add origin https://github.com/jordanngz/Prototype_FormAkses
 
 # 3. Rename branch utama dari master/main menjadi ps
 git branch -M ps

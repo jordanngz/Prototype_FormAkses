@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: form_acces_api
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=host.docker.internal;Port=3306;Database=form_acces_db;User=root;Password=;
+    ports:
+      - "5000:8080"
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: form_acces_ui
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: always

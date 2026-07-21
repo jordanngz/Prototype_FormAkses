@@ -1,138 +1,206 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-// Dummy Data
-const DUMMY_TICKETS = [
-  { id: 'REQ-2026-ABCX', requester: 'John Doe', type: 'Baru', date: '20 Jul 2026', status: 'PROSES_IT', urgent: true },
-  { id: 'REQ-2026-DEFY', requester: 'Jane Smith', type: 'Perubahan', date: '19 Jul 2026', status: 'PROSES_IT', urgent: false },
-  { id: 'REQ-2026-GHIZ', requester: 'Budi Santoso', type: 'Baru', date: '18 Jul 2026', status: 'PROSES_IT', urgent: false },
-];
+interface TicketItem {
+  kodePengajuan: string;
+  requester: string;
+  tanggalPengajuan: string;
+  tipeLayanan: string;
+  deskripsi: string;
+}
 
-export default function ITSupportPortal() {
-  const [activeTicket, setActiveTicket] = useState(DUMMY_TICKETS[0]);
-  const [executionNote, setExecutionNote] = useState('');
+export default function ItSupportPortal() {
+  const [queue, setQueue] = useState<TicketItem[]>([]);
+  const [activeItem, setActiveItem] = useState<TicketItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [executionNote, setExecutionNote] = useState("");
+
+  useEffect(() => {
+    // Simulating API Fetch from /api/tickets/queue
+    setTimeout(() => {
+      setQueue([
+        {
+          kodePengajuan: 'REQ-2026-ABCX',
+          requester: 'John Doe (GPOT)',
+          tanggalPengajuan: '2026-07-20T09:00:00Z',
+          tipeLayanan: 'Email & VPN Access',
+          deskripsi: 'Permintaan akses email korporat baru'
+        },
+        {
+          kodePengajuan: 'REQ-2026-XYZA',
+          requester: 'Jane Smith (GPDT)',
+          tanggalPengajuan: '2026-07-20T10:15:00Z',
+          tipeLayanan: 'SAP Authorization',
+          deskripsi: 'Akses modul FICO'
+        }
+      ]);
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  const handleResolve = () => {
+    if (!activeItem) return;
+    if (!executionNote) {
+      alert("Catatan eksekusi wajib diisi!");
+      return;
+    }
+
+    // Optimistic UI update
+    const previousQueue = [...queue];
+    const newQueue = queue.filter(q => q.kodePengajuan !== activeItem.kodePengajuan);
+    setQueue(newQueue);
+    
+    alert(`Tiket ${activeItem.kodePengajuan} berhasil diselesaikan!`);
+    
+    // Auto select next ticket
+    if (newQueue.length > 0) {
+      setActiveItem(newQueue[0]);
+    } else {
+      setActiveItem(null);
+    }
+    setExecutionNote("");
+  };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface text-on-surface w-full">
-      
-      {/* Panel Kiri: Master List */}
-      <aside className="w-[30%] min-w-[300px] overflow-y-auto border-r border-outline-variant bg-surface-container-lowest flex flex-col">
-        <div className="p-4 border-b border-outline-variant sticky top-0 bg-surface-container-lowest z-10">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="font-headline-lg text-xl text-primary font-bold">IT Support Panel</h1>
-            <Link href="/login" className="material-symbols-outlined text-outline hover:text-error transition-colors" title="Logout">logout</Link>
-          </div>
-          <div className="relative">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
-            <input 
-              type="text" 
-              placeholder="Cari Tiket..." 
-              className="w-full pl-9 pr-3 py-2 bg-surface border border-outline-variant rounded-DEFAULT text-sm focus:border-primary focus:outline-none transition-colors"
-            />
+    <div className="flex flex-col h-screen overflow-hidden bg-background">
+      {/* Header */}
+      <header className="bg-card border-b border-outline px-6 py-4 flex justify-between items-center shadow-sm z-10 shrink-0">
+        <div className="flex items-center gap-3">
+          <span className="material-symbols-outlined text-primary text-3xl">terminal</span>
+          <div>
+            <h1 className="font-heading text-xl font-bold text-foreground">IT Support Workspace</h1>
+            <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">Eksekusi Tiket</p>
           </div>
         </div>
+        <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-background border border-outline rounded-md text-sm font-bold text-muted-foreground hover:text-primary transition-colors">
+          <span className="material-symbols-outlined text-lg">logout</span> Logout
+        </Link>
+      </header>
 
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
-          {DUMMY_TICKETS.map(ticket => (
-            <div 
-              key={ticket.id}
-              onClick={() => setActiveTicket(ticket)}
-              className={`p-4 rounded-DEFAULT border cursor-pointer transition-all ${activeTicket.id === ticket.id ? 'border-primary bg-surface-container-low shadow-sm' : 'border-outline-variant bg-surface hover:border-primary'}`}
-            >
-              <div className="flex justify-between items-start mb-2">
-                <span className="font-label-md uppercase font-bold text-primary">{ticket.id}</span>
-                {ticket.urgent && <span className="bg-error-container text-on-error-container text-xs px-2 py-1 rounded font-bold">URGENT</span>}
+      {/* Split Screen Layout */}
+      <div className="flex flex-1 overflow-hidden">
+        
+        {/* Left Sidebar: Master List */}
+        <aside className="w-[30%] bg-card border-r border-outline flex flex-col z-0">
+          <div className="p-4 border-b border-outline bg-background/50">
+            <h2 className="font-bold flex items-center gap-2 text-sm uppercase tracking-widest text-muted-foreground">
+              Antrean Eksekusi ({queue.length})
+            </h2>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto">
+            {loading ? (
+              <div className="p-6 text-center text-muted-foreground animate-pulse">Memuat tiket...</div>
+            ) : queue.length === 0 ? (
+              <div className="p-10 text-center text-muted-foreground">
+                <span className="material-symbols-outlined text-4xl mb-2">done_all</span>
+                <p>Semua tiket telah dieksekusi.</p>
               </div>
-              <p className="font-title-md text-on-surface mb-1">{ticket.requester}</p>
-              <div className="flex justify-between items-center text-xs text-secondary">
-                <span>{ticket.type}</span>
-                <span>{ticket.date}</span>
+            ) : (
+              <div className="divide-y divide-outline">
+                {queue.map((item) => (
+                  <div 
+                    key={item.kodePengajuan}
+                    onClick={() => setActiveItem(item)}
+                    className={`p-4 cursor-pointer transition-colors ${
+                      activeItem?.kodePengajuan === item.kodePengajuan 
+                        ? 'bg-primary/5 border-l-4 border-l-primary' 
+                        : 'bg-card hover:bg-background border-l-4 border-l-transparent'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center mb-1">
+                      <span className="text-xs font-bold font-mono">{item.kodePengajuan}</span>
+                      <span className="text-xs text-muted-foreground px-2 py-0.5 bg-background rounded-full border border-outline">
+                        Disetujui Direksi
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-sm mb-1">{item.tipeLayanan}</h3>
+                    <p className="text-xs text-muted-foreground">{item.requester}</p>
+                  </div>
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
-      </aside>
+            )}
+          </div>
+        </aside>
 
-      {/* Panel Kanan: Detail & Eksekusi */}
-      <main className="flex-1 overflow-y-auto bg-surface relative flex flex-col">
-        {activeTicket ? (
-          <>
-            <div className="p-8 border-b border-outline-variant bg-surface-container-lowest">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="font-label-md bg-primary-container text-on-primary-container px-3 py-1 rounded-full uppercase tracking-wider">
-                  Approved by Direksi
-                </span>
-                <span className="font-body-sm text-secondary">Menunggu Eksekusi TI</span>
-              </div>
-              <h2 className="font-display-lg text-3xl text-on-surface mb-1">Tiket: {activeTicket.id}</h2>
-              <p className="text-secondary font-body-lg">Pemohon: {activeTicket.requester} | Jenis: {activeTicket.type}</p>
-            </div>
-
-            <div className="p-8 flex-1 flex flex-col gap-8">
+        {/* Right Content: Detail & Execution Work Area */}
+        <main className="flex-1 bg-background flex flex-col relative z-0 overflow-y-auto">
+          {activeItem ? (
+            <div className="p-8 max-w-4xl mx-auto w-full">
               
-              {/* Ticket Details */}
-              <div className="bg-surface-container-lowest p-6 border border-outline-variant rounded-xl shadow-sm">
-                <h3 className="font-title-md font-bold text-lg mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">description</span> Detail Permintaan
-                </h3>
-                <div className="grid grid-cols-2 gap-4">
+              {/* Request Summary Info */}
+              <div className="bg-card border border-outline rounded-xl p-6 shadow-sm mb-8">
+                <div className="flex items-center gap-2 mb-4 text-green-600">
+                  <span className="material-symbols-outlined">verified_user</span>
+                  <span className="text-xs font-bold uppercase tracking-widest">Approved for Execution</span>
+                </div>
+                <h2 className="font-heading text-3xl font-bold mb-2">{activeItem.tipeLayanan}</h2>
+                <p className="text-muted-foreground mb-6 font-mono text-sm">{activeItem.kodePengajuan}</p>
+                
+                <div className="grid grid-cols-2 gap-4 border-t border-outline pt-6">
                   <div>
-                    <p className="text-sm text-secondary uppercase tracking-wider mb-1">Layanan</p>
-                    <p className="font-body-lg text-on-surface font-semibold">Email & VPN Access</p>
+                    <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Pemohon</p>
+                    <p className="font-medium">{activeItem.requester}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-secondary uppercase tracking-wider mb-1">Keterangan Tambahan</p>
-                    <p className="font-body-lg text-on-surface">Mohon dibuatkan akun untuk remote worker.</p>
+                    <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Tgl Pengajuan</p>
+                    <p className="font-medium">{new Date(activeItem.tanggalPengajuan).toLocaleString('id-ID')}</p>
                   </div>
-                  <div>
-                    <p className="text-sm text-secondary uppercase tracking-wider mb-1">Status Persetujuan</p>
-                    <p className="font-body-lg text-primary font-bold">100% Disetujui</p>
-                  </div>
+                </div>
+                
+                <div className="mt-6 p-4 bg-background rounded-lg border border-outline">
+                  <p className="text-xs text-muted-foreground uppercase font-bold mb-2">Deskripsi Kebutuhan</p>
+                  <p className="text-sm leading-relaxed">{activeItem.deskripsi}</p>
                 </div>
               </div>
 
-              {/* Work Area / Form Eksekusi */}
-              <div className="bg-surface-container-low p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4">
-                <h3 className="font-title-md font-bold text-lg flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">build</span> Form Eksekusi TI
+              {/* Execution Work Area Form */}
+              <div className="bg-card border border-primary/30 rounded-xl p-6 shadow-md relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-primary"></div>
+                <h3 className="font-heading text-xl font-bold mb-6 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary">engineering</span>
+                  Ruang Eksekusi IT
                 </h3>
-                
-                <div className="flex flex-col gap-2">
-                  <label className="font-label-md uppercase tracking-wider text-on-surface-variant">Catatan Eksekusi (Wajib)</label>
+
+                <div className="mb-6">
+                  <label className="block text-sm font-bold mb-2">Catatan Eksekusi *</label>
+                  <p className="text-xs text-muted-foreground mb-3">Tuliskan kredensial awal (jangan tulis password sensitif), IP address, User ID, atau keterangan konfigurasi yang telah dilakukan.</p>
                   <textarea 
-                    className="w-full min-h-[100px] border-2 border-outline-variant rounded-DEFAULT p-3 focus:border-primary focus:outline-none transition-colors bg-surface-container-lowest"
-                    placeholder="Contoh: User ID andi.s telah dibuat dengan IP 192.168.1.10. Konfigurasi VPN selesai."
+                    className="w-full bg-background border border-outline rounded-lg p-4 focus:border-primary outline-none min-h-[150px] font-mono text-sm"
+                    placeholder="Contoh: User ID 'johndoe' telah di-create di Active Directory. Assigned IP: 10.0.1.45."
                     value={executionNote}
                     onChange={(e) => setExecutionNote(e.target.value)}
                   ></textarea>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <label className="font-label-md uppercase tracking-wider text-on-surface-variant">Bukti Konfigurasi (Opsional)</label>
-                  <div className="border-2 border-dashed border-outline-variant rounded-DEFAULT p-6 flex flex-col items-center justify-center bg-surface-container-lowest hover:bg-surface-container-high hover:border-primary transition-colors cursor-pointer group">
-                    <span className="material-symbols-outlined text-3xl text-outline group-hover:text-primary mb-2 transition-colors">cloud_upload</span>
-                    <p className="font-body-sm text-on-surface text-center">Tarik file ke sini atau klik untuk mengunggah</p>
+                <div className="mb-8">
+                  <label className="block text-sm font-bold mb-2">Unggah Bukti (Opsional)</label>
+                  <div className="border-2 border-dashed border-outline bg-background hover:bg-card hover:border-primary transition-colors rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer text-center">
+                    <span className="material-symbols-outlined text-4xl text-muted-foreground mb-2">cloud_upload</span>
+                    <p className="font-bold text-sm">Drag & drop file bukti (Screenshot / PDF) di sini</p>
+                    <p className="text-xs text-muted-foreground mt-1">atau klik untuk memilih file</p>
                   </div>
                 </div>
 
                 <button 
-                  disabled={!executionNote.trim()} 
-                  className={`mt-4 w-full py-4 rounded-DEFAULT font-label-md uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${executionNote.trim() ? 'bg-primary text-on-primary hover:bg-surface-tint cursor-pointer shadow-md' : 'bg-surface-variant text-outline cursor-not-allowed'}`}
+                  onClick={handleResolve}
+                  className="w-full py-4 bg-primary text-white font-bold text-lg uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2"
                 >
-                  <span className="material-symbols-outlined">check_circle</span>
-                  Submit Hasil & Selesai
+                  <span className="material-symbols-outlined">task_alt</span> Submit Hasil & Selesai
                 </button>
               </div>
 
             </div>
-          </>
-        ) : (
-          <div className="flex-1 flex items-center justify-center text-secondary">
-            <p>Pilih tiket dari daftar di sebelah kiri.</p>
-          </div>
-        )}
-      </main>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
+              <span className="material-symbols-outlined text-6xl text-outline mb-4">search</span>
+              <p className="font-heading text-2xl font-bold text-foreground">Tidak Ada Tiket Terpilih</p>
+              <p className="mt-2">Pilih tiket dari master list di sebelah kiri untuk mulai bekerja.</p>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

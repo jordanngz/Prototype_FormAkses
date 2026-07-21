@@ -1,0 +1,323 @@
+"use client";
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+
+interface ApprovalItem {
+  kodePengajuan: string;
+  requester: string;
+  tanggalPengajuan: string;
+  tipeLayanan: string;
+  deskripsi: string;
+  status: string;
+}
+
+const STATUS_NAMES: Record<string, string> = {
+  'PENDING_SEKRETARIS': 'Sekretaris',
+  'PENDING_DG_UKER': 'DG Unit Kerja',
+  'PENDING_DE_UKER': 'DE Unit Kerja',
+  'PENDING_DG_SDM': 'DG SDM',
+  'PENDING_KADIV_OPSTI': 'Kadiv Ops TI',
+  'PENDING_DG_POT': 'DG POT',
+  'PROSES_IT': 'IT Support'
+};
+
+const ROLE_TO_STATUS: Record<string, string> = {
+  'DirekturGroupUnitKerja': 'PENDING_DG_UKER',
+  'DirekturEksekutifUnitKerja': 'PENDING_DE_UKER',
+  'DirekturGroupSDM': 'PENDING_DG_SDM',
+  'KadivOpsTI': 'PENDING_KADIV_OPSTI',
+  'DirekturGroupPOT': 'PENDING_DG_POT'
+};
+
+export default function DirekturPortal() {
+  const [queue, setQueue] = useState<ApprovalItem[]>([]);
+  const [activeItem, setActiveItem] = useState<ApprovalItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [userRole, setUserRole] = useState<string>("");
+
+  useEffect(() => {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      const user = JSON.parse(userStr);
+      setUserRole(user.role);
+    }
+
+    const fetchQueue = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/approvals/queue`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!res.ok) {
+          console.error('Failed to fetch director queue', res.status);
+          return;
+        }
+
+        const data: ApprovalItem[] = await res.json();
+        setQueue(data);
+      } catch (error) {
+        console.error('Error fetching director queue', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQueue();
+  }, []);
+
+  const handleAction = async (status: 'APPROVED' | 'REJECTED') => {
+    if (!activeItem) return;
+    if (status === 'REJECTED' && !rejectReason) {
+      alert('Alasan penolakan wajib diisi.');
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '/login';
+        return;
+      }
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/approvals/${activeItem.kodePengajuan}/decision`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status, catatan: status === 'REJECTED' ? rejectReason : '' }),
+      });
+
+      if (!res.ok) {
+        const message = await res.text();
+        console.error('Decision API failed', res.status, message);
+        alert('Gagal memproses keputusan. Silakan coba lagi.');
+        return;
+      }
+
+      setQueue((current) => current.filter((q) => q.kodePengajuan !== activeItem.kodePengajuan));
+      setActiveItem(null);
+      setShowRejectModal(false);
+      setRejectReason('');
+      alert(`Pengajuan ${activeItem.kodePengajuan} berhasil di-${status === 'APPROVED' ? 'SETUJUI' : 'TOLAK'}.`);
+    } catch (error) {
+      console.error('Error submitting decision', error);
+      alert('Terjadi kesalahan jaringan. Silakan coba lagi.');
+    }
+  };
+
+  if (activeItem) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background relative pb-28">
+        <header className="bg-card px-8 py-5 flex justify-between items-center shadow-sm sticky top-0 z-10 border-b border-outline">
+          <button onClick={() => setActiveItem(null)} className="flex items-center gap-2 text-muted-foreground hover:text-foreground font-bold">
+            <span className="material-symbols-outlined">arrow_back</span> Kembali
+          </button>
+          <div className="text-center">
+            <h1 className="font-heading text-xl font-bold">Persetujuan Direksi</h1>
+            <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">{activeItem.kodePengajuan}</p>
+          </div>
+          <div className="w-24"></div> {/* Spacer for centering */}
+        </header>
+
+        <main className="max-w-4xl mx-auto w-full p-8 mt-6">
+          <div className="bg-card border border-outline rounded-xl p-10 shadow-sm mb-8">
+            <div className="flex items-center gap-3 mb-8">
+              {activeItem.status === ROLE_TO_STATUS[userRole] ? (
+                <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-blue-200">
+                  Menunggu Persetujuan Anda
+                </span>
+              ) : (
+                <span className="px-3 py-1 bg-gray-100 text-gray-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-gray-200">
+                  Dokumen sedang tahap approval di unit {STATUS_NAMES[activeItem.status] || activeItem.status}
+                </span>
+              )}
+            </div>
+            
+            <h2 className="font-heading text-4xl font-bold mb-8">{activeItem.tipeLayanan}</h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pemohon</p>
+                <p className="font-bold text-2xl">{activeItem.requester}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Tanggal Pengajuan</p>
+                <p className="font-bold text-xl">
+                  {new Date(activeItem.tanggalPengajuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+            </div>
+
+            <div className="mb-10">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Deskripsi Kebutuhan</p>
+              <p className="text-foreground text-lg leading-relaxed">{activeItem.deskripsi}</p>
+            </div>
+
+            {/* Horizontal Approval Trail */}
+            <div className="mt-12 pt-10 border-t border-outline">
+              <h3 className="font-heading text-xl font-bold mb-6">Jejak Persetujuan</h3>
+              <div className="flex items-center justify-between relative overflow-x-auto pb-4">
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-outline -z-10"></div>
+                
+                {['Pengaju', 'Sekre', 'DG Uker', 'DE Uker', 'DG SDM', 'Kadiv OpsTI', 'DG POT', 'IT Support'].map((step, idx) => {
+                  const statuses = [
+                    'DRAFT', 'PENDING_SEKRETARIS', 'PENDING_DG_UKER', 'PENDING_DE_UKER', 
+                    'PENDING_DG_SDM', 'PENDING_KADIV_OPSTI', 'PENDING_DG_POT', 'PROSES_IT', 'DONE'
+                  ];
+                  
+                  const currentIndex = statuses.indexOf(activeItem.status);
+                  
+                  let state = 'future';
+                  if (idx < currentIndex || activeItem.status === 'PROSES_IT') state = 'past';
+                  if (idx === currentIndex) state = 'current';
+
+                  return (
+                    <div key={step} className="flex flex-col items-center bg-card px-2 min-w-[80px]">
+                      {state === 'past' && (
+                        <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mb-2"><span className="material-symbols-outlined text-sm">check</span></div>
+                      )}
+                      {state === 'current' && (
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mb-2 animate-pulse ring-4 ring-primary/20"><span className="material-symbols-outlined text-sm">schedule</span></div>
+                      )}
+                      {state === 'future' && (
+                        <div className="w-8 h-8 rounded-full bg-outline flex items-center justify-center mb-2"></div>
+                      )}
+                      <span className={`text-[10px] font-bold uppercase text-center ${state === 'future' ? 'text-muted-foreground' : ''}`}>{step}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Sticky Bottom Bar with Giant Buttons */}
+        {activeItem.status === ROLE_TO_STATUS[userRole] && (
+          <div className="fixed bottom-0 left-0 w-full bg-background/80 backdrop-blur-md p-6 border-t border-outline z-50 flex gap-6 justify-center shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+            <div className="max-w-4xl w-full flex gap-4">
+              <button 
+                onClick={() => setShowRejectModal(true)}
+                className="w-1/3 h-16 border-2 border-destructive text-destructive font-bold text-xl uppercase tracking-widest rounded-lg hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2"
+              >
+                Tolak
+              </button>
+              <button 
+                onClick={() => handleAction('APPROVED')}
+                className="w-2/3 h-16 bg-primary text-white font-bold text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
+              >
+                Setujui Permintaan <span className="material-symbols-outlined">check_circle</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Reject Modal */}
+        {showRejectModal && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-card w-full max-w-lg rounded-xl p-8 shadow-2xl">
+              <h2 className="font-heading text-2xl font-bold mb-2">Tolak Pengajuan</h2>
+              <p className="text-muted-foreground mb-6">Silakan berikan alasan penolakan untuk dikembalikan ke pemohon.</p>
+              
+              <textarea 
+                className="w-full bg-background border border-outline rounded-lg p-4 mb-6 focus:border-primary outline-none min-h-[120px]"
+                placeholder="Alasan penolakan..."
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+              ></textarea>
+              
+              <div className="flex justify-end gap-3">
+                <button onClick={() => setShowRejectModal(false)} className="px-6 py-3 font-bold text-muted-foreground hover:text-foreground">Batal</button>
+                <button onClick={() => handleAction('REJECTED')} className="px-6 py-3 bg-destructive text-white font-bold rounded-md hover:bg-red-600">Konfirmasi Penolakan</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="bg-card px-8 py-5 flex justify-between items-center shadow-sm border-b border-outline">
+        <div className="flex items-center gap-3">
+          <span className="material-symbols-outlined text-primary text-3xl">gavel</span>
+          <div>
+            <h1 className="font-heading text-2xl font-bold text-foreground">Dashboard Direktur</h1>
+            <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">Persetujuan Layanan</p>
+          </div>
+        </div>
+        <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-background border border-outline rounded-md text-sm font-bold text-muted-foreground hover:text-primary transition-colors">
+          <span className="material-symbols-outlined text-lg">logout</span> Logout
+        </Link>
+      </header>
+
+      <main className="flex-1 p-8 md:p-12 max-w-7xl mx-auto w-full">
+        <h2 className="font-heading text-3xl font-bold mb-8">Antrean Persetujuan ({queue.length})</h2>
+        
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-card border border-outline h-48 rounded-xl animate-pulse"></div>
+            ))}
+          </div>
+        ) : queue.length === 0 ? (
+          <div className="text-center py-20 bg-card border border-outline rounded-xl">
+            <span className="material-symbols-outlined text-6xl text-muted-foreground mb-4">task</span>
+            <p className="text-xl font-bold">Tidak ada pengajuan yang membutuhkan persetujuan.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {queue.map(item => (
+              <div 
+                key={item.kodePengajuan} 
+                onClick={() => setActiveItem(item)}
+                className="bg-card border border-outline rounded-xl p-6 cursor-pointer hover:border-primary hover:shadow-lg transition-all group relative overflow-hidden"
+              >
+                <div className="absolute top-0 left-0 w-1 h-full bg-primary scale-y-0 group-hover:scale-y-100 transition-transform origin-top"></div>
+                
+                <div className="flex justify-between items-start mb-4">
+                  <span className="bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-sm">
+                    {item.kodePengajuan}
+                  </span>
+                  <span className="text-xs font-bold text-destructive bg-destructive/10 px-2 py-1 rounded-sm flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[14px]">error</span> Urgent
+                  </span>
+                </div>
+                
+                <h3 className="font-heading font-bold text-xl mb-1 line-clamp-2">{item.tipeLayanan}</h3>
+                <p className="text-muted-foreground text-sm mb-6">{item.requester}</p>
+                
+                <div className="flex justify-between items-center border-t border-outline pt-4">
+                  <span className="text-xs text-muted-foreground font-medium">
+                    {new Date(item.tanggalPengajuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+                  </span>
+                  
+                  {item.status === ROLE_TO_STATUS[userRole] ? (
+                    <span className="text-primary font-bold text-sm uppercase tracking-widest flex items-center gap-1 group-hover:underline">
+                      Review <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    </span>
+                  ) : (
+                    <span className="text-gray-500 font-bold text-xs uppercase tracking-widest flex items-center gap-1 truncate max-w-[150px]">
+                      DI: {STATUS_NAMES[item.status] || item.status}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

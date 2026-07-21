@@ -1,115 +1,282 @@
-import React from 'react';
+"use client";
+import React, { useState } from 'react';
+import { Search, CheckCircle2, Clock, ShieldAlert, XCircle } from 'lucide-react';
+
+interface Trail {
+  status: string;
+  catatan: string;
+  tanggal: string;
+  approver: string;
+}
+
+interface TrackingData {
+  kodePengajuan: string;
+  tipeLayanan: string;
+  status: string;
+  tanggalPengajuan: string;
+  requester: string;
+  trails: Trail[];
+  ticket: {
+    catatanEksekusi: string;
+    tanggalSelesai: string;
+    executor: string;
+  } | null;
+}
 
 export default function TrackingPage() {
-  return (
-    <main className="w-full max-w-4xl mx-auto flex flex-col gap-stack-lg pt-16 pb-32 px-margin-mobile md:px-margin-desktop min-h-[calc(100vh-128px)]">
-      {/* Header Section */}
-      <header className="text-center border-b border-outline-variant pb-stack-md">
-        <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-stack-sm">
-          Lacak Status Pengajuan
-        </h1>
-        <p className="font-body-lg text-body-lg text-secondary max-w-2xl mx-auto">
-          Masukkan kode referensi Anda untuk melihat status saat ini dari permintaan dukungan TI Anda.
-        </p>
-      </header>
+  const [search, setSearch] = useState('');
+  const [searched, setSearched] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [data, setData] = useState<TrackingData | null>(null);
 
-      {/* Search Bar */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-center w-full max-w-2xl mx-auto mt-4">
-        <div className="relative w-full">
-          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-2xl">
-            search
-          </span>
-          <input 
-            type="text" 
-            placeholder="Contoh: REQ-2026-ABCX" 
-            defaultValue="REQ-2026-ABCX"
-            className="w-full bg-surface-container-lowest border-2 border-outline-variant py-4 pl-12 pr-4 font-body-lg text-xl rounded-DEFAULT focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors text-on-surface uppercase tracking-wider text-center md:text-left shadow-sm" 
-          />
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (search.length < 3) return;
+    
+    setSearched(true);
+    setLoading(true);
+    setError('');
+    setData(null);
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/submissions/${search.toUpperCase()}/tracking`);
+      if (res.ok) {
+        const result = await res.json();
+        setData(result);
+      } else {
+        setError('Tiket tidak ditemukan. Pastikan kode pengajuan benar.');
+      }
+    } catch (err) {
+      console.error(err);
+      setError('Terjadi kesalahan jaringan.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'SELESAI': return 'bg-green-100 text-green-700 border-green-200';
+      case 'DITOLAK': return 'bg-red-100 text-red-700 border-red-200';
+      default: return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'PENDING_SEKRETARIS': return 'Menunggu Sekretaris';
+      case 'PENDING_DIREKTUR': return 'Menunggu Direktur';
+      case 'PROSES_IT': return 'Eksekusi IT Support';
+      case 'SELESAI': return 'Selesai';
+      case 'DITOLAK': return 'Ditolak';
+      default: return status;
+    }
+  };
+
+  // Build dynamic steps
+  const renderSteps = () => {
+    if (!data) return null;
+
+    const steps = [];
+
+    // Step 1: Diajukan
+    steps.push({
+      title: 'Pengajuan Diterima',
+      desc: `Sistem menerima pengajuan layanan ${data.tipeLayanan} dari ${data.requester}.`,
+      date: data.tanggalPengajuan,
+      status: 'DONE',
+      isRejected: false
+    });
+
+    // Step 2: Review Sekretaris
+    const secTrail = data.trails.find(t => t.approver === 'Sekretaris');
+    if (secTrail) {
+      steps.push({
+        title: 'Review Sekretaris',
+        desc: secTrail.status === 'REJECTED' ? `Ditolak Sekretaris: ${secTrail.catatan}` : 'Nota Dinas telah diverifikasi oleh Sekretaris.',
+        date: secTrail.tanggal,
+        status: secTrail.status === 'REJECTED' ? 'REJECTED' : 'DONE',
+        isRejected: secTrail.status === 'REJECTED'
+      });
+    } else if (data.status === 'PENDING_SEKRETARIS') {
+      steps.push({
+        title: 'Review Sekretaris',
+        desc: 'Menunggu verifikasi Nota Dinas oleh Sekretaris.',
+        date: null,
+        status: 'CURRENT',
+        isRejected: false
+      });
+    } else {
+      steps.push({
+        title: 'Review Sekretaris',
+        desc: 'Menunggu.',
+        date: null,
+        status: 'PENDING',
+        isRejected: false
+      });
+    }
+
+    // Stop rendering further if rejected here
+    if (data.status === 'DITOLAK' && secTrail?.status === 'REJECTED') return steps;
+
+    // Step 3: Persetujuan Direktur
+    const dirTrail = data.trails.find(t => t.approver === 'Direktur');
+    if (dirTrail) {
+      steps.push({
+        title: 'Persetujuan Direktur',
+        desc: dirTrail.status === 'REJECTED' ? `Ditolak Direktur: ${dirTrail.catatan}` : 'Telah disetujui oleh Direksi.',
+        date: dirTrail.tanggal,
+        status: dirTrail.status === 'REJECTED' ? 'REJECTED' : 'DONE',
+        isRejected: dirTrail.status === 'REJECTED'
+      });
+    } else if (data.status === 'PENDING_DIREKTUR') {
+      steps.push({
+        title: 'Persetujuan Direktur',
+        desc: 'Menunggu persetujuan final dari Direksi.',
+        date: null,
+        status: 'CURRENT',
+        isRejected: false
+      });
+    } else if (data.status === 'PENDING_SEKRETARIS') {
+      steps.push({
+        title: 'Persetujuan Direktur',
+        desc: 'Menunggu tahapan sebelumnya.',
+        date: null,
+        status: 'PENDING',
+        isRejected: false
+      });
+    }
+
+    // Stop rendering further if rejected here
+    if (data.status === 'DITOLAK' && dirTrail?.status === 'REJECTED') return steps;
+
+    // Step 4: Eksekusi IT
+    if (data.ticket) {
+      steps.push({
+        title: 'Eksekusi IT Support',
+        desc: `Selesai dieksekusi oleh ${data.ticket.executor}: ${data.ticket.catatanEksekusi}`,
+        date: data.ticket.tanggalSelesai,
+        status: 'DONE',
+        isRejected: false
+      });
+    } else if (data.status === 'PROSES_IT') {
+      steps.push({
+        title: 'Eksekusi IT Support',
+        desc: 'Implementasi sistem atau akses sedang diproses oleh tim IT.',
+        date: null,
+        status: 'CURRENT',
+        isRejected: false
+      });
+    } else if (data.status !== 'DITOLAK') {
+      steps.push({
+        title: 'Eksekusi IT Support',
+        desc: 'Menunggu tahapan sebelumnya.',
+        date: null,
+        status: 'PENDING',
+        isRejected: false
+      });
+    }
+
+    return steps;
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto w-full px-4 sm:px-6">
+      
+      <div className="text-center mb-12">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-secondary rounded-2xl mb-6 shadow-sm">
+          <Search className="w-8 h-8 text-secondary-foreground" />
         </div>
-        <button className="w-full md:w-auto bg-primary text-on-primary px-8 py-4 rounded-DEFAULT font-label-md text-label-md uppercase tracking-wider hover:bg-surface-tint shadow-[0_1px_2px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_12px_rgba(123,88,0,0.2)] transition-all flex items-center justify-center gap-2 cursor-pointer flex-shrink-0">
-          Cari Tiket
-        </button>
+        <h1 className="text-4xl font-extrabold mb-4 font-heading text-primary">Lacak Pengajuan</h1>
+        <p className="text-muted-foreground">Masukkan kode registrasi Anda untuk melihat status secara real-time.</p>
       </div>
 
-      {/* Tracking Result (Dummy Data) */}
-      <section className="bg-surface-container-lowest p-stack-md border border-outline-variant rounded-DEFAULT flex flex-col gap-stack-md mt-8 shadow-sm">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-outline-variant pb-4 gap-4">
-          <div>
-            <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block mb-1">
-              Kode Referensi
-            </span>
-            <span className="font-headline-lg text-headline-lg-mobile text-primary font-bold tracking-tight">
-              REQ-2026-ABCX
-            </span>
-          </div>
-          <div className="bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-primary-container animate-pulse"></span>
-            <span className="font-title-md text-body-sm font-semibold text-on-surface">Dalam Proses (Sekretaris)</span>
-          </div>
-        </div>
+      <form onSubmit={handleSearch} className="relative flex items-center mb-16 shadow-lg rounded-full">
+        <Search className="absolute left-6 text-muted-foreground w-6 h-6" />
+        <input 
+          type="text" 
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Contoh: REQ-2026-XXXX" 
+          className="w-full bg-card border-2 border-outline py-5 pl-16 pr-32 rounded-full text-lg focus:outline-none focus:border-primary transition-colors uppercase font-mono tracking-widest"
+        />
+        <button 
+          type="submit"
+          disabled={loading}
+          className="absolute right-3 top-3 bottom-3 bg-primary text-white px-8 rounded-full font-bold text-sm tracking-widest uppercase hover:bg-[#b88500] transition-colors disabled:bg-secondary disabled:cursor-not-allowed"
+        >
+          {loading ? '...' : 'CARI'}
+        </button>
+      </form>
 
-        {/* Vertical Stepper */}
-        <div className="py-6 px-4 md:px-12">
-          <div className="relative border-l-2 border-outline-variant ml-4 md:ml-6 space-y-8">
+      {searched && error && (
+        <div className="bg-red-50 border border-red-200 text-red-600 p-6 rounded-xl text-center shadow-sm">
+          <ShieldAlert className="w-10 h-10 mx-auto mb-3 text-red-500" />
+          <p className="font-bold">{error}</p>
+        </div>
+      )}
+
+      {searched && data && (
+        <div className="bg-card border border-outline rounded-3xl p-8 shadow-xl">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-outline pb-6 mb-8 gap-4">
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1 font-bold">Status Tiket</p>
+              <h2 className="text-2xl font-bold font-mono tracking-wider">{data.kodePengajuan}</h2>
+            </div>
+            <div className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest border ${getStatusColor(data.status)} flex items-center gap-2 shadow-sm`}>
+              {data.status === 'SELESAI' ? <CheckCircle2 className="w-4 h-4" /> : data.status === 'DITOLAK' ? <XCircle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+              {getStatusText(data.status)}
+            </div>
+          </div>
+
+          <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-outline">
             
-            {/* Step 1: Completed */}
-            <div className="relative pl-8 md:pl-12">
-              <div className="absolute -left-[17px] bg-primary w-8 h-8 rounded-full border-4 border-surface-container-lowest flex items-center justify-center shadow-sm text-on-primary">
-                <span className="material-symbols-outlined text-sm font-bold">check</span>
-              </div>
-              <div className="flex flex-col">
-                <h3 className="font-title-md text-title-md text-on-surface">Pengajuan Diterima</h3>
-                <p className="font-body-sm text-body-sm text-secondary">Tiket berhasil dibuat oleh Karyawan.</p>
-                <span className="font-label-md text-xs text-outline mt-1">20 Juli 2026 - 09:00</span>
-              </div>
-            </div>
+            {renderSteps()?.map((step, index) => {
+              let Icon = CheckCircle2;
+              let circleColor = 'bg-primary text-white border-card';
+              let boxColor = 'bg-background border-outline';
+              let textColor = 'text-foreground';
+              
+              if (step.status === 'CURRENT') {
+                Icon = Clock;
+                circleColor = 'bg-primary/20 text-primary border-card animate-pulse ring-4 ring-primary/20';
+                boxColor = 'bg-primary/5 border-primary/30 shadow-md';
+                textColor = 'text-primary';
+              } else if (step.status === 'PENDING') {
+                Icon = Clock;
+                circleColor = 'bg-secondary text-secondary-foreground border-card';
+                boxColor = 'bg-background/50 border-outline/50 opacity-50';
+                textColor = 'text-muted-foreground';
+              } else if (step.status === 'REJECTED') {
+                Icon = XCircle;
+                circleColor = 'bg-red-500 text-white border-card ring-4 ring-red-500/20';
+                boxColor = 'bg-red-50 border-red-200 shadow-md';
+                textColor = 'text-red-700';
+              }
 
-            {/* Step 2: In Progress */}
-            <div className="relative pl-8 md:pl-12">
-              <div className="absolute -left-[17px] bg-primary-container w-8 h-8 rounded-full border-4 border-surface-container-lowest flex items-center justify-center shadow-sm text-on-primary-container">
-                <span className="material-symbols-outlined text-sm font-bold">pending</span>
-              </div>
-              <div className="flex flex-col">
-                <h3 className="font-title-md text-title-md text-on-surface font-bold">Review Sekretaris</h3>
-                <p className="font-body-sm text-body-sm text-on-surface-variant">Menunggu pengecekan kelengkapan Nota Dinas.</p>
-              </div>
-            </div>
-
-            {/* Step 3: Pending */}
-            <div className="relative pl-8 md:pl-12 opacity-50">
-              <div className="absolute -left-[17px] bg-surface-variant w-8 h-8 rounded-full border-4 border-surface-container-lowest flex items-center justify-center shadow-sm text-outline">
-                <span className="material-symbols-outlined text-sm">schedule</span>
-              </div>
-              <div className="flex flex-col">
-                <h3 className="font-title-md text-title-md text-secondary">Persetujuan Manajemen</h3>
-                <p className="font-body-sm text-body-sm text-secondary">Menunggu persetujuan berjenjang dari grup terkait.</p>
-              </div>
-            </div>
-
-            {/* Step 4: Pending */}
-            <div className="relative pl-8 md:pl-12 opacity-50">
-              <div className="absolute -left-[17px] bg-surface-variant w-8 h-8 rounded-full border-4 border-surface-container-lowest flex items-center justify-center shadow-sm text-outline">
-                <span className="material-symbols-outlined text-sm">construction</span>
-              </div>
-              <div className="flex flex-col">
-                <h3 className="font-title-md text-title-md text-secondary">Eksekusi IT Support</h3>
-                <p className="font-body-sm text-body-sm text-secondary">Menunggu teknisi IT untuk memproses akses.</p>
-              </div>
-            </div>
+              return (
+                <div key={index} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                  <div className={`flex items-center justify-center w-10 h-10 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 ${circleColor}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className={`w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] border p-5 rounded-xl transition-all ${boxColor}`}>
+                    <h3 className={`font-bold ${textColor}`}>{step.title}</h3>
+                    <p className={`text-sm mt-1 ${step.status === 'REJECTED' ? 'text-red-600 font-medium' : 'text-muted-foreground'}`}>{step.desc}</p>
+                    {step.date && (
+                      <span className="text-xs mt-3 block font-mono text-secondary/60">
+                        {new Date(step.date).toLocaleString('id-ID')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
             
           </div>
         </div>
-        
-        {/* Warning Banner if stuck */}
-        <div className="mt-4 bg-[#fefce8] border border-[#fef08a] p-4 rounded-DEFAULT flex items-start gap-3">
-          <span className="material-symbols-outlined text-[#ca8a04]">info</span>
-          <div>
-            <h4 className="font-title-md text-[#854d0e] mb-1">Sedang Menunggu Review</h4>
-            <p className="font-body-sm text-[#a16207]">Tiket Anda saat ini berada dalam antrean Sekretaris. Proses ini biasanya memakan waktu 1-2 hari kerja.</p>
-          </div>
-        </div>
+      )}
 
-      </section>
-    </main>
+    </div>
   );
 }

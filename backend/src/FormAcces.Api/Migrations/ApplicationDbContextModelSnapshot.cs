@@ -218,6 +218,14 @@ namespace FormAcces.Api.Migrations
                             Nik = "dg_pot",
                             PasswordHash = "admin",
                             Role = "DirekturGroupPOT"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Nama = "Direktur Group POT",
+                            Nik = "dg",
+                            PasswordHash = "admin",
+                            Role = "DirekturGroupPOT"
                         });
                 });
 

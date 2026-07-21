@@ -17,49 +17,82 @@ export default function ItSupportPortal() {
   const [executionNote, setExecutionNote] = useState("");
 
   useEffect(() => {
-    // Simulating API Fetch from /api/tickets/queue
-    setTimeout(() => {
-      setQueue([
-        {
-          kodePengajuan: 'REQ-2026-ABCX',
-          requester: 'John Doe (GPOT)',
-          tanggalPengajuan: '2026-07-20T09:00:00Z',
-          tipeLayanan: 'Email & VPN Access',
-          deskripsi: 'Permintaan akses email korporat baru'
-        },
-        {
-          kodePengajuan: 'REQ-2026-XYZA',
-          requester: 'Jane Smith (GPDT)',
-          tanggalPengajuan: '2026-07-20T10:15:00Z',
-          tipeLayanan: 'SAP Authorization',
-          deskripsi: 'Akses modul FICO'
+    const fetchQueue = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/tickets/queue`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!res.ok) {
+          console.error('Failed to fetch IT queue', res.status);
+          return;
         }
-      ]);
-      setLoading(false);
-    }, 1000);
+
+        const data = await res.json();
+        setQueue(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQueue();
   }, []);
 
-  const handleResolve = () => {
+  const handleResolve = async () => {
     if (!activeItem) return;
     if (!executionNote) {
       alert("Catatan eksekusi wajib diisi!");
       return;
     }
 
-    // Optimistic UI update
-    const previousQueue = [...queue];
-    const newQueue = queue.filter(q => q.kodePengajuan !== activeItem.kodePengajuan);
-    setQueue(newQueue);
-    
-    alert(`Tiket ${activeItem.kodePengajuan} berhasil diselesaikan!`);
-    
-    // Auto select next ticket
-    if (newQueue.length > 0) {
-      setActiveItem(newQueue[0]);
-    } else {
-      setActiveItem(null);
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert("Sesi anda telah habis, silakan login kembali.");
+      return;
     }
-    setExecutionNote("");
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/tickets/${activeItem.kodePengajuan}/resolve`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          CatatanEksekusi: executionNote
+        })
+      });
+
+      if (!res.ok) {
+        alert("Gagal menyimpan hasil eksekusi.");
+        return;
+      }
+
+      // Optimistic UI update
+      const previousQueue = [...queue];
+      const newQueue = queue.filter(q => q.kodePengajuan !== activeItem.kodePengajuan);
+      setQueue(newQueue);
+      
+      alert(`Tiket ${activeItem.kodePengajuan} berhasil diselesaikan!`);
+      
+      // Auto select next ticket
+      if (newQueue.length > 0) {
+        setActiveItem(newQueue[0]);
+      } else {
+        setActiveItem(null);
+      }
+      setExecutionNote("");
+    } catch (err) {
+      console.error(err);
+      alert("Terjadi kesalahan jaringan.");
+    }
   };
 
   return (

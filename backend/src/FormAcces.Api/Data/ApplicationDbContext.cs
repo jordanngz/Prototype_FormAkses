@@ -28,8 +28,9 @@ namespace FormAcces.Api.Data
                 new User { Id = 5, Nik = "de_uker", Nama = "Direktur Eksekutif Unit Kerja", Role = "DirekturEksekutifUnitKerja", PasswordHash = "admin" },
                 new User { Id = 6, Nik = "dg_sdm", Nama = "Direktur Group SDM", Role = "DirekturGroupSDM", PasswordHash = "admin" },
                 new User { Id = 7, Nik = "kadiv_opsti", Nama = "Kadiv Ops TI", Role = "KadivOpsTI", PasswordHash = "admin" },
-                new User { Id = 8, Nik = "dg_pot", Nama = "Direktur Group POT", Role = "DirekturGroupPOT", PasswordHash = "admin" }
-            );
+                new User { Id = 8, Nik = "dg_pot", Nama = "Direktur Group POT", Role = "DirekturGroupPOT", PasswordHash = "admin" },
+                new User { Id = 9, Nik = "dg", Nama = "Direktur Group POT", Role = "DirekturGroupPOT", PasswordHash = "admin" }
+                );
         }
     }
 }

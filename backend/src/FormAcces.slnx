@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FormAcces.Api/FormAcces.Api.csproj" />
+  <Project Path="FormAcces.Application/FormAcces.Application.csproj" />
+  <Project Path="FormAcces.Domain/FormAcces.Domain.csproj" />
+  <Project Path="FormAcces.Infrastructure/FormAcces.Infrastructure.csproj" />
+</Solution>

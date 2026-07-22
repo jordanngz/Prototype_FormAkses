@@ -789,6 +789,44 @@
             "related": ".xml"
           }
         }
+      },
+      "FormAcces.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "FormAcces.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/FormAcces.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/FormAcces.Application.dll": {}
+        }
+      },
+      "FormAcces.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/FormAcces.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/FormAcces.Domain.dll": {}
+        }
+      },
+      "FormAcces.Infrastructure/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "FormAcces.Application": "1.0.0",
+          "Microsoft.EntityFrameworkCore": "9.0.0",
+          "Pomelo.EntityFrameworkCore.MySql": "9.0.0"
+        },
+        "compile": {
+          "bin/placeholder/FormAcces.Infrastructure.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/FormAcces.Infrastructure.dll": {}
+        }
       }
     }
   },
@@ -2370,16 +2408,31 @@
         "system.identitymodel.tokens.jwt.8.0.1.nupkg.sha512",
         "system.identitymodel.tokens.jwt.nuspec"
       ]
+    },
+    "FormAcces.Application/1.0.0": {
+      "type": "project",
+      "path": "../FormAcces.Application/FormAcces.Application.csproj",
+      "msbuildProject": "../FormAcces.Application/FormAcces.Application.csproj"
+    },
+    "FormAcces.Domain/1.0.0": {
+      "type": "project",
+      "path": "../FormAcces.Domain/FormAcces.Domain.csproj",
+      "msbuildProject": "../FormAcces.Domain/FormAcces.Domain.csproj"
+    },
+    "FormAcces.Infrastructure/1.0.0": {
+      "type": "project",
+      "path": "../FormAcces.Infrastructure/FormAcces.Infrastructure.csproj",
+      "msbuildProject": "../FormAcces.Infrastructure/FormAcces.Infrastructure.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
+      "FormAcces.Application >= 1.0.0",
+      "FormAcces.Infrastructure >= 1.0.0",
       "Microsoft.AspNetCore.Authentication.JwtBearer >= 9.0.0",
       "Microsoft.AspNetCore.OpenApi >= 9.0.0",
-      "Microsoft.EntityFrameworkCore >= 9.0.0",
       "Microsoft.EntityFrameworkCore.Design >= 9.0.0",
-      "Microsoft.EntityFrameworkCore.Tools >= 9.0.0",
-      "Pomelo.EntityFrameworkCore.MySql >= 9.0.0"
+      "Microsoft.EntityFrameworkCore.Tools >= 9.0.0"
     ]
   },
   "packageFolders": {
@@ -2407,7 +2460,14 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj": {
+              "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj"
+            },
+            "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Infrastructure\\FormAcces.Infrastructure.csproj": {
+              "projectPath": "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Infrastructure\\FormAcces.Infrastructure.csproj"
+            }
+          }
         }
       },
       "warningProperties": {
@@ -2435,10 +2495,6 @@
             "target": "Package",
             "version": "[9.0.0, )"
           },
-          "Microsoft.EntityFrameworkCore": {
-            "target": "Package",
-            "version": "[9.0.0, )"
-          },
           "Microsoft.EntityFrameworkCore.Design": {
             "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
             "suppressParent": "All",
@@ -2448,10 +2504,6 @@
           "Microsoft.EntityFrameworkCore.Tools": {
             "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
             "suppressParent": "All",
-            "target": "Package",
-            "version": "[9.0.0, )"
-          },
-          "Pomelo.EntityFrameworkCore.MySql": {
             "target": "Package",
             "version": "[9.0.0, )"
           }

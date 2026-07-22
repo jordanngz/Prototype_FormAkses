@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using FormAcces.Api.Data;
-using FormAcces.Api.Entities;
+using FormAcces.Infrastructure.Data;
+using FormAcces.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;

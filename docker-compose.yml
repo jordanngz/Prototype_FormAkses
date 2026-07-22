@@ -1,13 +1,28 @@
 services:
+  db:
+    image: mysql:8.0
+    container_name: form_acces_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=form_acces_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: form_acces_api
     environment:
-      - ConnectionStrings__DefaultConnection=Server=host.docker.internal;Port=3306;Database=form_acces_db;User=root;Password=;
+      # Koneksi diubah menunjuk ke container 'db' (nama service)
+      - ConnectionStrings__DefaultConnection=Server=db;Port=3306;Database=form_acces_db;User=root;Password=rootpassword;
     ports:
       - "5000:8080"
+    depends_on:
+      - db
     restart: always
 
   frontend:
@@ -17,8 +32,11 @@ services:
     container_name: form_acces_ui
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:5000
-    ports:
+    ports:  
       - "3000:3000"
     depends_on:
       - backend
     restart: always
+
+volumes:
+  db_data:

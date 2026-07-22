@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj": {}
+    "/app/src/FormAcces.Domain/FormAcces.Domain.csproj": {}
   },
   "projects": {
-    "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj": {
+    "/app/src/FormAcces.Domain/FormAcces.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj",
+        "projectUniqueName": "/app/src/FormAcces.Domain/FormAcces.Domain.csproj",
         "projectName": "FormAcces.Domain",
-        "projectPath": "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj",
-        "packagesPath": "C:\\Users\\BRAVO\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\obj\\",
+        "projectPath": "/app/src/FormAcces.Domain/FormAcces.Domain.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/app/src/FormAcces.Domain/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\BRAVO\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "/root/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -61,7 +61,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.302/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

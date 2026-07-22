@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using FormAcces.Infrastructure.Data;
 using FormAcces.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FormAcces.Api.Controllers
 {
@@ -21,6 +21,7 @@ namespace FormAcces.Api.Controllers
         public class CreateSubmissionReq { public string TipeLayanan { get; set; } = string.Empty; public string Deskripsi { get; set; } = string.Empty; }
 
         [HttpPost]
+        [EnableRateLimiting("FormSubmissionPolicy")] 
         public async Task<IActionResult> Create([FromBody] CreateSubmissionReq request)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.Name);

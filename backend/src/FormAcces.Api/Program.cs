@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;    
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +57,22 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Setup Rate Limiting
+builder.Services.AddRateLimiter(options =>
+{
+    // Jika user melewati batas, kita beri response error 429 Too Many Requests
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    
+    // Membuat aturan bernama "FormSubmissionPolicy"
+    options.AddFixedWindowLimiter("FormSubmissionPolicy", opt =>
+    {
+        opt.PermitLimit = 3; // Maksimal 3 request...
+        opt.Window = TimeSpan.FromMinutes(1); // ...dalam rentang waktu 1 menit
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0; // Jika lebih dari 3 request, langsung tolak (tidak ngantri)
+    });
+});
+
 var app = builder.Build();
 
 // Run DB Auto-Migration with Retry
@@ -77,11 +96,16 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+
+
+
 // Configure the HTTP request pipeline.
 app.UseCors("AllowAll");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

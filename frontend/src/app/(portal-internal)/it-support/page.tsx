@@ -103,7 +103,9 @@ export default function ItSupportPortal() {
 
   const handleResolve = async () => {
     if (!activeItem) return;
-    if (!executionNote) {
+    
+    const hasNote = Object.values(executionNotes).some(note => note.trim() !== '');
+    if (!hasNote) {
       alert("Catatan eksekusi wajib diisi!");
       return;
     }

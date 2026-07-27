@@ -2,7 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 WORKDIR /app
 
 # Copy everything and restore/build
-COPY src/ ./src/
+COPY . .
 WORKDIR /app/src/FormAcces.Api
 RUN dotnet restore
 RUN dotnet publish -c Release -o /app/out

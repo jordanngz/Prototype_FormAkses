@@ -107,6 +107,8 @@ app.UseAuthorization();
 
 app.UseRateLimiter();
 
+app.UseStaticFiles();
+
 app.MapControllers();
 
 app.Run();

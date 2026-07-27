@@ -5,24 +5,29 @@ export default function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative w-full h-[500px] md:h-[600px] overflow-hidden flex items-center">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0 bg-charcoal">
+      <section className="relative w-full h-[500px] md:h-[600px] flex items-center bg-[#4a6b8c]">
+        {/* Background Image overlay (using blueish color to simulate the mockup's overlay) */}
+        <div className="absolute inset-0 z-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             alt="Corporate Building" 
-            className="w-full h-full object-cover" 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnimdoPhaJAP21NeHHpAMu_Jbr4MjrzZrfaAILdE-8-aR24jVw4KAtX0lybz7VEYbzBHx9ayDdovdaeVqMfY8W4NMYyfI1RtLlzUCrtP5Mb7BcnceIGuIC2Lh_G7XRDm78qQmIezis45aQ2b3uwZyuXaWzsqTxf7Nv3TCoSOA2lQE2LAhL8Fetf9M3qrPYCVVt_rVDH-C53_HMaU1PC6ve3ljUszuKoDhtmnXOt6-BAOp7R3ko8Ks_WNNEuXL80PTqG58i3bnWpQ4" 
+            className="w-full h-full object-cover opacity-60 mix-blend-multiply" 
+            src="/lps.webp" 
           />
-          <div className="absolute inset-0 hero-gradient"></div>
+          {/* Watermark Logo */}
+          <div className="absolute top-10 left-10 opacity-20 pointer-events-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lps-logo.png" alt="LPS Watermark" className="w-64 h-64 object-contain" />
+          </div>
         </div>
-        <div className="relative z-10 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full">
+        
+        <div className="relative z-10 max-w-[1440px] mx-auto px-6 w-full">
           <div className="max-w-2xl">
-            <span className="inline-block px-3 py-1 bg-primary/20 text-primary border border-primary/30 text-xs font-bold uppercase tracking-widest mb-6">
+            <span className="inline-block px-3 py-1 bg-[#d49a00]/20 text-[#d49a00] border border-[#d49a00]/50 text-xs font-bold uppercase tracking-widest mb-6">
               Layanan Teknologi Informasi
             </span>
-            <h1 className="font-serif text-4xl md:text-6xl text-white mb-6 leading-tight">
-              Integritas &amp; Keamanan dalam Setiap Akses.
+            <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white mb-6 leading-tight">
+              Integritas &amp; Keamanan<br/>dalam Setiap Akses.
             </h1>
             <p className="text-white/80 text-lg md:text-xl font-light leading-relaxed mb-8 max-w-xl">
               Portal terpadu untuk pengelolaan otorisasi sistem informasi bagi civitas Lembaga Penjamin Simpanan.
@@ -32,67 +37,67 @@ export default function Home() {
       </section>
 
       {/* Main Content Area */}
-      <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 -mt-24 md:-mt-32 relative z-20">
+      <main className="flex-grow w-full max-w-[1440px] mx-auto px-6 pb-20 bg-white">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-20 -mt-24 bg-transparent">
           
           {/* Primary Action Card: New Request */}
-          <Link 
-            href="/pengajuan" 
-            className="group bg-white border border-outline-variant p-8 md:p-12 shadow-xl hover:shadow-2xl hover:border-primary/50 transition-all duration-500 flex flex-col"
-          >
-            <div className="w-16 h-16 bg-primary text-white flex items-center justify-center mb-8 shadow-lg group-hover:scale-110 transition-transform duration-500">
-              <span className="material-symbols-outlined text-3xl">add_moderator</span>
+          <div className="bg-white p-12 flex flex-col items-start border border-gray-100 shadow-xl">
+            <div className="w-12 h-12 bg-[#d49a00] text-white flex items-center justify-center mb-8">
+              <span className="material-symbols-outlined text-2xl">security</span>
             </div>
-            <h2 className="font-serif text-3xl text-charcoal mb-4 group-hover:text-primary transition-colors duration-300">
+            <h2 className="font-serif text-3xl text-[#1a1a1a] mb-4">
               Buat Pengajuan Baru
             </h2>
-            <p className="text-secondary mb-10 leading-relaxed text-lg">
+            <p className="text-[#6c757d] mb-10 leading-relaxed text-lg">
               Mulai permintaan otorisasi baru untuk sistem aplikasi, akses jaringan, atau perangkat keras pendukung operasional.
             </p>
-            <div className="mt-auto inline-flex items-center text-primary font-bold text-sm uppercase tracking-widest group-hover:translate-x-2 transition-transform duration-300">
+            <Link 
+              href="/pengajuan" 
+              className="mt-auto inline-flex items-center text-[#d49a00] font-bold text-sm uppercase tracking-widest hover:translate-x-2 transition-transform duration-300"
+            >
               Mulai Sekarang
-              <span className="material-symbols-outlined ml-2 text-xl">arrow_right_alt</span>
-            </div>
-          </Link>
+              <span className="material-symbols-outlined ml-2 text-xl">arrow_forward</span>
+            </Link>
+          </div>
 
           {/* Secondary Action Card: Track Request */}
-          <Link 
-            href="/tracking" 
-            className="group bg-charcoal text-white border border-charcoal p-8 md:p-12 shadow-xl hover:shadow-2xl transition-all duration-500 flex flex-col"
-          >
-            <div className="w-16 h-16 border border-white/30 text-white flex items-center justify-center mb-8 group-hover:bg-white/10 transition-colors duration-500">
-              <span className="material-symbols-outlined text-3xl">analytics</span>
+          <div className="bg-[#1a1a1a] p-12 flex flex-col items-start border border-[#1a1a1a] shadow-xl">
+            <div className="w-12 h-12 border border-white/20 text-white flex items-center justify-center mb-8">
+              <span className="material-symbols-outlined text-2xl">insert_chart</span>
             </div>
-            <h2 className="font-serif text-3xl text-white mb-4 group-hover:text-primary transition-colors duration-300">
+            <h2 className="font-serif text-3xl text-white mb-4">
               Lacak Status Pengajuan
             </h2>
             <p className="text-white/60 mb-10 leading-relaxed text-lg">
               Pantau perkembangan tiket dukungan Anda secara real-time atau tinjau riwayat akses yang telah disetujui sebelumnya.
             </p>
-            <div className="mt-auto inline-flex items-center text-primary font-bold text-sm uppercase tracking-widest group-hover:translate-x-2 transition-transform duration-300">
+            <Link 
+              href="/tracking" 
+              className="mt-auto inline-flex items-center text-[#d49a00] font-bold text-sm uppercase tracking-widest hover:translate-x-2 transition-transform duration-300"
+            >
               Periksa Status
-              <span className="material-symbols-outlined ml-2 text-xl">arrow_right_alt</span>
-            </div>
-          </Link>
+              <span className="material-symbols-outlined ml-2 text-xl">arrow_forward</span>
+            </Link>
+          </div>
         </div>
 
         {/* Trust Badges / Info Section */}
-        <div className="mt-20 pt-16 border-t border-outline-variant grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
+        <div className="mt-20 pt-16 border-t border-gray-200 bg-white grid grid-cols-1 md:grid-cols-3 gap-12 text-left">
           <div>
-            <h3 className="font-serif text-xl mb-3">Keamanan Terjamin</h3>
-            <p className="text-secondary text-sm leading-relaxed">
+            <h3 className="font-serif text-[#1a1a1a] text-xl mb-3">Keamanan Terjamin</h3>
+            <p className="text-[#6c757d] text-sm leading-relaxed">
               Setiap pengajuan diproses melalui protokol keamanan berlapis sesuai standar ISO TI korporat.
             </p>
           </div>
           <div>
-            <h3 className="font-serif text-xl mb-3">Respon Cepat</h3>
-            <p className="text-secondary text-sm leading-relaxed">
+            <h3 className="font-serif text-[#1a1a1a] text-xl mb-3">Respon Cepat</h3>
+            <p className="text-[#6c757d] text-sm leading-relaxed">
               SLA layanan kami memastikan setiap tiket mendapatkan penanganan maksimal dalam waktu 1x24 jam kerja.
             </p>
           </div>
           <div>
-            <h3 className="font-serif text-xl mb-3">Dukungan 24/7</h3>
-            <p className="text-secondary text-sm leading-relaxed">
+            <h3 className="font-serif text-[#1a1a1a] text-xl mb-3">Dukungan 24/7</h3>
+            <p className="text-[#6c757d] text-sm leading-relaxed">
               Pusat bantuan teknis siap melayani kendala sistem Anda kapanpun melalui kanal resmi IT Helpdesk.
             </p>
           </div>

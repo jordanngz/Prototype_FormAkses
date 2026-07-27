@@ -1,11 +1,24 @@
 "use client";
 import React, { useState } from 'react';
 
+const getNowDateTimeLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+
 export default function PengajuanForm() {
   const [lampiranNd, setLampiranNd] = useState('tidak_ada');
   const [jenisPermintaan, setJenisPermintaan] = useState('baru');
+  const [groupValue, setGroupValue] = useState('');
+  const [isCustomGroup, setIsCustomGroup] = useState(false);
   const [layanan, setLayanan] = useState([{ id: 1, jenis: '', detail: '' }]);
   const [showModal, setShowModal] = useState(false);
+  const [tanggalMulai, setTanggalMulai] = useState(() => getNowDateTimeLocal());
+  const [tanggalSelesai, setTanggalSelesai] = useState(() => getNowDateTimeLocal());
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(returnedKode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleAddLayanan = () => {
     setLayanan([...layanan, { id: Date.now(), jenis: '', detail: '' }]);
@@ -23,20 +36,42 @@ export default function PengajuanForm() {
     setIsSubmitting(true);
     
     try {
-      const payload = {
-        tipeLayanan: layanan.map(l => {
-          const selectElement = document.querySelector(`select[name="jenisLayanan_${l.id}"]`) as HTMLSelectElement;
-          return selectElement ? selectElement.value : 'Layanan';
-        }).join(', '),
-        deskripsi: layanan.map(l => l.detail).join(' | ') || 'Permintaan akses baru'
-      };
+      const form = e.target as HTMLFormElement;
+      const formData = new FormData(form);
+      const now = getNowDateTimeLocal();
+      
+      const payload = new FormData();
+      
+      const tipeLayanan = layanan.map(l => {
+        const selectElement = document.querySelector(`select[name="jenisLayanan_${l.id}"]`) as HTMLSelectElement;
+        return selectElement ? selectElement.value : 'Layanan';
+      }).join(', ');
+      const deskripsi = layanan.map(l => {
+        const inputElement = document.querySelector(`input[name="detailLayanan_${l.id}"]`) as HTMLInputElement;
+        return inputElement ? inputElement.value : l.detail;
+      }).join(' | ') || 'Permintaan akses baru';
+      
+      payload.append('TipeLayanan', tipeLayanan);
+      payload.append('Deskripsi', deskripsi);
+      payload.append('NamaPemohon', formData.get('namaLengkap') as string);
+      payload.append('Nik', formData.get('nik') as string);
+      payload.append('Group', formData.get('group') as string);
+      payload.append('JenisPermintaan', formData.get('jenisPermintaan') as string);
+      const tglMulai = formData.get('tanggalMulai') as string;
+      const tglSelesai = formData.get('tanggalSelesai') as string;
+      if (tglMulai) payload.append('TanggalMulai', tglMulai);
+      if (tglSelesai) payload.append('TanggalSelesai', tglSelesai);
+      
+      if (lampiranNd === 'ada') {
+        const fileInput = document.getElementById('file-upload') as HTMLInputElement;
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          payload.append('LampiranNd', fileInput.files[0]);
+        }
+      }
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/submissions`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
+        body: payload
       });
 
       if (res.ok) {
@@ -58,7 +93,7 @@ export default function PengajuanForm() {
     <>
       <div className="bg-secondary text-on-secondary py-20 px-6">
         <div className="max-w-container-max mx-auto text-center md:text-left">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 font-heading">Public Portal Request Form</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 font-heading">Portal Publik Formulir Akses</h1>
           <p className="text-on-secondary/70 text-lg max-w-2xl leading-relaxed">
             Silakan lengkapi rincian permintaan layanan teknis Anda. Pastikan semua bidang wajib diisi dengan akurat untuk pemrosesan yang tepat waktu.
           </p>
@@ -102,20 +137,42 @@ export default function PengajuanForm() {
             </div>
             
             <div className="flex flex-col gap-2">
-              <label htmlFor="group" className="text-xs font-bold uppercase tracking-widest text-secondary/50">Group</label>
+              <label htmlFor="groupSelect" className="text-xs font-bold uppercase tracking-widest text-secondary/50">Group / Instansi</label>
               <div className="relative">
                 <select 
-                  id="group" 
-                  name="group" 
-                  defaultValue=""
+                  id="groupSelect" 
+                  value={isCustomGroup ? 'lainnya' : groupValue}
+                  onChange={(e) => {
+                    if (e.target.value === 'lainnya') {
+                      setIsCustomGroup(true);
+                      setGroupValue('');
+                    } else {
+                      setIsCustomGroup(false);
+                      setGroupValue(e.target.value);
+                    }
+                  }}
                   className="w-full bg-white border border-outline p-4 rounded-md appearance-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer"
                 >
-                  <option value="" disabled>Pilih Group</option>
+                  <option value="" disabled>Pilih Group / Instansi</option>
                   <option value="gpot">GPOT</option>
                   <option value="gpdt">GPDT</option>
+                  <option value="lainnya">Lainnya (Custom)</option>
                 </select>
                 <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-secondary/40 pointer-events-none">expand_more</span>
               </div>
+              
+              {isCustomGroup && (
+                <input 
+                  type="text" 
+                  name="group" 
+                  required
+                  placeholder="Ketik nama Group / Instansi..." 
+                  className="w-full bg-white border border-outline p-4 rounded-md focus:border-primary focus:ring-1 focus:ring-primary transition-all mt-2 animate-in fade-in slide-in-from-top-2" 
+                />
+              )}
+              {!isCustomGroup && (
+                <input type="hidden" name="group" value={groupValue} />
+              )}
             </div>
           </section>
 
@@ -194,12 +251,19 @@ export default function PengajuanForm() {
 
             {lampiranNd === 'ada' && (
               <div>
-                <div className="border-2 border-dashed border-outline rounded-lg p-10 flex flex-col items-center justify-center bg-background/50 hover:bg-background hover:border-primary transition-all cursor-pointer group">
+                <label htmlFor="file-upload" className="border-2 border-dashed border-outline rounded-lg p-10 flex flex-col items-center justify-center bg-background/50 hover:bg-background hover:border-primary transition-all cursor-pointer group">
                   <span className="material-symbols-outlined text-5xl text-secondary/20 group-hover:text-primary mb-3 transition-colors">cloud_upload</span>
                   <p className="text-secondary font-medium mb-1">Drag & Drop berkas di sini atau</p>
-                  <button type="button" className="text-primary font-bold hover:underline">Pilih Berkas</button>
+                  <span className="text-primary font-bold hover:underline">Pilih Berkas</span>
                   <p className="text-xs text-secondary/50 mt-3">Format yang didukung: PDF, DOCX (Maks 5MB)</p>
-                </div>
+                  <input id="file-upload" name="lampiranNdFile" type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => {
+                    const fileName = e.target.files?.[0]?.name;
+                    if (fileName) {
+                      const p = e.target.parentElement?.querySelector('p.text-secondary.font-medium');
+                      if (p) p.textContent = `Terpilih: ${fileName}`;
+                    }
+                  }} />
+                </label>
               </div>
             )}
           </section>
@@ -260,14 +324,14 @@ export default function PengajuanForm() {
             </button>
             
             <div className="mt-4 pt-6 border-t border-outline flex flex-col gap-4">
-              <label className="text-xs font-bold uppercase tracking-widest text-secondary/50">Periode Layanan</label>
+              <label className="text-xs font-bold uppercase tracking-widest text-secondary/50">Periode Layanan (Opsional)</label>
               <div className="flex flex-col md:flex-row gap-4 items-center">
                 <div className="w-full relative">
                   <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary/30 pointer-events-none">calendar_month</span>
                   <input 
                     type="date" 
-                    name="tanggalMulai" 
-                    className="w-full bg-white border border-outline py-4 pl-12 pr-4 rounded-md focus:border-primary focus:ring-1 focus:ring-primary transition-all" 
+                    name="tanggalMulai"
+                    className="w-full bg-white border border-outline py-4 pl-12 pr-4 rounded-md focus:border-primary focus:ring-1 focus:ring-primary transition-all text-secondary/80" 
                   />
                 </div>
                 <span className="material-symbols-outlined text-secondary/20 hidden md:block">arrow_forward</span>
@@ -276,7 +340,7 @@ export default function PengajuanForm() {
                   <input 
                     type="date" 
                     name="tanggalSelesai" 
-                    className="w-full bg-white border border-outline py-4 pl-12 pr-4 rounded-md focus:border-primary focus:ring-1 focus:ring-primary transition-all" 
+                    className="w-full bg-white border border-outline py-4 pl-12 pr-4 rounded-md focus:border-primary focus:ring-1 focus:ring-primary transition-all text-secondary/80" 
                   />
                 </div>
               </div>
@@ -299,25 +363,41 @@ export default function PengajuanForm() {
 
       {/* Success Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-secondary/80 backdrop-blur-sm">
-          <div className="bg-surface max-w-md w-full rounded-xl shadow-2xl p-10 flex flex-col items-center text-center gap-6 border border-outline">
-            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-              <span className="material-symbols-outlined text-5xl text-primary">verified</span>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white max-w-[788px] w-full rounded-lg shadow-[0px_4px_4px_rgba(0,0,0,0.25)] p-8 flex flex-col items-center text-center gap-10">
+            <div className="flex flex-col items-center gap-5 w-[350px]">
+              <div className="w-[134px] h-[138px] border-2 border-[#D49A00] rounded-full flex items-center justify-center">
+                <span className="material-symbols-outlined text-[60px] text-[#D49A00]">check</span>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h2 className="text-[28px] font-semibold text-[#191C1E] leading-[36px]">Berhasil</h2>
+              </div>
             </div>
-            <div className="flex flex-col gap-2">
-              <h2 className="text-3xl font-bold font-heading">Pengajuan Terkirim</h2>
-              <p className="text-secondary/60 leading-relaxed">Berhasil mengirimkan data. Simpan kode di bawah untuk melacak status permintaan Anda.</p>
+            
+            <p className="text-[24px] leading-[26px] text-[#45464F] max-w-[510px]">
+              Permintaan dukungan TI Anda telah dicatat. Harap simpan kode referensi di bawah ini untuk pelacakan.
+            </p>
+
+            <div className="w-full bg-[#F0F2F6] border border-[#C6C5CF] rounded-[4px] py-6 px-8 flex flex-col items-center gap-1">
+              <span className="text-[20px] font-medium text-[#45464F] tracking-[1.2px] uppercase leading-[16px] mb-2">KODE REFERENSI</span>
+              <span className="text-[30px] font-semibold font-mono tracking-tight text-[#191C1E] leading-[21px] mt-1">{returnedKode}</span>
             </div>
-            <div className="w-full bg-background p-8 rounded-lg border border-outline flex flex-col items-center gap-3">
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-secondary/40">Registration ID</span>
-              <span className="text-3xl font-heading font-bold text-secondary">{returnedKode}</span>
+
+            <div className="w-full flex flex-col gap-2">
+              <button 
+                onClick={handleCopy}
+                className="w-full bg-[#D49A00] text-white py-3 px-6 rounded-[4px] flex items-center justify-center gap-2 hover:bg-[#b88500] transition-colors h-[50px]"
+              >
+                <span className="material-symbols-outlined text-[16px]">{copied ? 'check' : 'content_copy'}</span>
+                <span className="text-[16px] font-normal leading-[26px]">{copied ? 'Disalin!' : 'Salin Kode'}</span>
+              </button>
+              <button 
+                onClick={() => setShowModal(false)}
+                className="w-full bg-transparent border border-[#767680] text-[#191C1E] py-3 px-6 rounded-[4px] text-[16px] font-normal leading-[26px] hover:bg-gray-50 transition-colors h-[52px]"
+              >
+                Selesai
+              </button>
             </div>
-            <button 
-              onClick={() => setShowModal(false)}
-              className="text-primary font-bold hover:underline"
-            >
-              Tutup Jendela
-            </button>
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ using FormAcces.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FormAcces.Api.Controllers
 {
@@ -18,10 +19,22 @@ namespace FormAcces.Api.Controllers
             _context = context;
         }
 
-        public class CreateSubmissionReq { public string TipeLayanan { get; set; } = string.Empty; public string Deskripsi { get; set; } = string.Empty; }
+        public class CreateSubmissionReq 
+        { 
+            public string TipeLayanan { get; set; } = string.Empty; 
+            public string Deskripsi { get; set; } = string.Empty;
+            public string NamaPemohon { get; set; } = string.Empty;
+            public string Nik { get; set; } = string.Empty;
+            public string Group { get; set; } = string.Empty;
+            public string JenisPermintaan { get; set; } = string.Empty;
+            public DateTime? TanggalMulai { get; set; }
+            public DateTime? TanggalSelesai { get; set; }
+            public IFormFile? LampiranNd { get; set; }
+        }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateSubmissionReq request)
+        [EnableRateLimiting("FormSubmissionPolicy")] 
+        public async Task<IActionResult> Create([FromForm] CreateSubmissionReq request)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.Name);
             int userId = 4; // Default to Karyawan (Id: 4) for public submissions
@@ -31,12 +44,33 @@ namespace FormAcces.Api.Controllers
 
             var newKode = "REQ-" + DateTime.Now.Year + "-" + Guid.NewGuid().ToString().Substring(0, 4).ToUpper();
             
+            string? lampiranUrl = null;
+            if (request.LampiranNd != null && request.LampiranNd.Length > 0)
+            {
+                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
+                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(request.LampiranNd.FileName);
+                var filePath = Path.Combine(uploadsFolder, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await request.LampiranNd.CopyToAsync(stream);
+                }
+                lampiranUrl = $"/uploads/{fileName}";
+            }
+            
             var submission = new Submission
             {
                 KodePengajuan = newKode,
                 UserId = userId,
                 TipeLayanan = request.TipeLayanan,
                 Deskripsi = request.Deskripsi,
+                NamaPemohon = request.NamaPemohon,
+                Nik = request.Nik,
+                Group = request.Group,
+                JenisPermintaan = request.JenisPermintaan,
+                TanggalMulai = request.TanggalMulai,
+                TanggalSelesai = request.TanggalSelesai,
+                LampiranNdUrl = lampiranUrl,
                 Status = "PENDING_SEKRETARIS"
             };
 
@@ -70,9 +104,16 @@ namespace FormAcces.Api.Controllers
             {
                 submission.KodePengajuan,
                 submission.TipeLayanan,
+                submission.Deskripsi,
+                submission.Nik,
+                submission.Group,
+                submission.JenisPermintaan,
+                submission.TanggalMulai,
+                submission.TanggalSelesai,
+                submission.LampiranNdUrl,
                 submission.Status,
                 submission.TanggalPengajuan,
-                Requester = submission.User.Nama,
+                Requester = string.IsNullOrEmpty(submission.NamaPemohon) ? submission.User.Nama : submission.NamaPemohon,
                 Trails = trails,
                 Ticket = ticket != null ? new { ticket.CatatanEksekusi, ticket.TanggalSelesai, Executor = ticket.Executor.Nama } : null
             });
@@ -85,7 +126,11 @@ namespace FormAcces.Api.Controllers
             var list = await _context.Submissions
                 .Include(s => s.User)
                 .Where(s => s.Status == "PENDING_SEKRETARIS")
-                .Select(s => new { s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = s.User.Nama })
+                .OrderByDescending(s => s.TanggalPengajuan)
+                .Select(s => new { 
+                    s.KodePengajuan, s.TipeLayanan, s.Deskripsi, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon,
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                })
                 .ToListAsync();
             return Ok(list);
         }

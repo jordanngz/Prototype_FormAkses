@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "RbWAZZdWfhU=",
+  "dgSpecHash": "iWt9fUkCYN8=",
   "success": true,
-  "projectFilePath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj",
+  "projectFilePath": "/app/src/FormAcces.Application/FormAcces.Application.csproj",
   "expectedPackageFiles": [],
   "logs": []
 }

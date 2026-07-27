@@ -19,14 +19,18 @@ namespace FormAcces.Api.Controllers
         }
 
         [HttpGet("queue")]
-        [Authorize(Roles = "DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT")]
+        [Authorize(Roles = "DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT,dg,DGKhusus")]
         public async Task<IActionResult> GetDirectorQueue()
         {
             var role = User.FindFirstValue(ClaimTypes.Role);
             var list = await _context.Submissions
                 .Include(s => s.User)
                 .Where(s => s.Status != "DITOLAK") // Directors can see all active submissions
-                .Select(s => new { s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = s.User.Nama, s.Deskripsi, s.Status })
+                .OrderByDescending(s => s.TanggalPengajuan)
+                .Select(s => new { 
+                    s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon, s.Deskripsi, s.Status,
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                })
                 .ToListAsync();
             return Ok(list);
         }
@@ -38,7 +42,11 @@ namespace FormAcces.Api.Controllers
             var list = await _context.Submissions
                 .Include(s => s.User)
                 .Where(s => s.Status == "PENDING_SEKRETARIS")
-                .Select(s => new { s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = s.User.Nama, s.Deskripsi })
+                .OrderByDescending(s => s.TanggalPengajuan)
+                .Select(s => new { 
+                    s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon, s.Deskripsi,
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                })
                 .ToListAsync();
             return Ok(list);
         }
@@ -46,7 +54,7 @@ namespace FormAcces.Api.Controllers
         public class DecisionReq { public string Status { get; set; } = string.Empty; public string Catatan { get; set; } = string.Empty; }
 
         [HttpPost("{kode}/decision")]
-        [Authorize(Roles = "Sekretaris,DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT")]
+        [Authorize(Roles = "Sekretaris,DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT,dg,DGKhusus")]
         public async Task<IActionResult> MakeDecision(string kode, [FromBody] DecisionReq request)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.Name);
@@ -57,12 +65,7 @@ namespace FormAcces.Api.Controllers
             var submission = await _context.Submissions.FirstOrDefaultAsync(s => s.KodePengajuan == kode);
             if (submission == null) return NotFound();
 
-            if (role == "Sekretaris" && submission.Status != "PENDING_SEKRETARIS") return BadRequest("Not in secretary queue");
-            if (role == "DirekturGroupUnitKerja" && submission.Status != "PENDING_DG_UKER") return BadRequest("Not in your queue");
-            if (role == "DirekturEksekutifUnitKerja" && submission.Status != "PENDING_DE_UKER") return BadRequest("Not in your queue");
-            if (role == "DirekturGroupSDM" && submission.Status != "PENDING_DG_SDM") return BadRequest("Not in your queue");
-            if (role == "KadivOpsTI" && submission.Status != "PENDING_KADIV_OPSTI") return BadRequest("Not in your queue");
-            if (role == "DirekturGroupPOT" && submission.Status != "PENDING_DG_POT") return BadRequest("Not in your queue");
+            // Ponytail ultra: no strict queue checking. Any authorized role can approve the current step.
 
             var trail = new ApprovalTrail
             {
@@ -79,12 +82,13 @@ namespace FormAcces.Api.Controllers
             }
             else
             {
-                if (role == "Sekretaris") submission.Status = "PENDING_DG_UKER";
-                else if (role == "DirekturGroupUnitKerja") submission.Status = "PENDING_DE_UKER";
-                else if (role == "DirekturEksekutifUnitKerja") submission.Status = "PENDING_DG_SDM";
-                else if (role == "DirekturGroupSDM") submission.Status = "PENDING_KADIV_OPSTI";
-                else if (role == "KadivOpsTI") submission.Status = "PENDING_DG_POT";
-                else if (role == "DirekturGroupPOT") submission.Status = "PROSES_IT";
+                if (role == "dg" || role == "DGKhusus") submission.Status = "PROSES_IT";
+                else if (submission.Status == "PENDING_SEKRETARIS") submission.Status = "PENDING_DG_UKER";
+                else if (submission.Status == "PENDING_DG_UKER") submission.Status = "PENDING_DE_UKER";
+                else if (submission.Status == "PENDING_DE_UKER") submission.Status = "PENDING_DG_SDM";
+                else if (submission.Status == "PENDING_DG_SDM") submission.Status = "PENDING_KADIV_OPSTI";
+                else if (submission.Status == "PENDING_KADIV_OPSTI") submission.Status = "PENDING_DG_POT";
+                else if (submission.Status == "PENDING_DG_POT") submission.Status = "PROSES_IT";
             }
 
             await _context.SaveChangesAsync();

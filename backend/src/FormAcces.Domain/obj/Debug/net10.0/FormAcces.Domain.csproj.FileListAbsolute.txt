@@ -1,4 +1,15 @@
-c:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.deps.json
+/app/src/FormAcces.Domain/bin/Debug/net10.0/FormAcces.Domain.deps.json
+/app/src/FormAcces.Domain/bin/Debug/net10.0/FormAcces.Domain.dll
+/app/src/FormAcces.Domain/bin/Debug/net10.0/FormAcces.Domain.pdb
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.AssemblyInfoInputs.cache
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.AssemblyInfo.cs
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.csproj.CoreCompileInputs.cache
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.dll
+/app/src/FormAcces.Domain/obj/Debug/net10.0/refint/FormAcces.Domain.dll
+/app/src/FormAcces.Domain/obj/Debug/net10.0/FormAcces.Domain.pdb
+/app/src/FormAcces.Domain/obj/Debug/net10.0/ref/FormAcces.Domain.dll
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.deps.json
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.dll
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.pdb
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.GeneratedMSBuildEditorConfig.editorconfig
@@ -9,4 +20,4 @@ C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Deb
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.dll
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\refint\FormAcces.Domain.dll
 C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.pdb
-c:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\ref\FormAcces.Domain.dll
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\ref\FormAcces.Domain.dll

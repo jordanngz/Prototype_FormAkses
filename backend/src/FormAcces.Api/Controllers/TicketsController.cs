@@ -25,7 +25,11 @@ namespace FormAcces.Api.Controllers
             var list = await _context.Submissions
                 .Include(s => s.User)
                 .Where(s => s.Status == "PROSES_IT")
-                .Select(s => new { s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = s.User.Nama, s.Deskripsi })
+                .OrderByDescending(s => s.TanggalPengajuan)
+                .Select(s => new { 
+                    s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon, s.Deskripsi,
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                })
                 .ToListAsync();
             return Ok(list);
         }

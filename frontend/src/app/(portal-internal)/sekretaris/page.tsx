@@ -8,12 +8,25 @@ interface QueueItem {
   tanggalPengajuan: string;
   tipeLayanan: string;
   deskripsi: string;
+  nik?: string;
+  group?: string;
+  jenisPermintaan?: string;
+  tanggalMulai?: string;
+  tanggalSelesai?: string;
+  lampiranNdUrl?: string;
 }
 
 export default function SekretarisPortal() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [activeItem, setActiveItem] = useState<QueueItem | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [approveNote, setApproveNote] = useState("");
+  const [showPdfModal, setShowPdfModal] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState("");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const fetchQueue = async () => {
@@ -54,13 +67,17 @@ export default function SekretarisPortal() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ status, catatan: status === 'REJECTED' ? 'Ditolak Sekretaris' : '' })
+        body: JSON.stringify({ status, catatan: status === 'REJECTED' ? rejectReason : approveNote })
       });
 
       if (res.ok) {
         setQueue(queue.filter(q => q.kodePengajuan !== activeItem.kodePengajuan));
         setActiveItem(null);
-        alert(`Pengajuan ${activeItem.kodePengajuan} berhasil di-${status === 'APPROVED' ? 'TERUSKAN' : 'TOLAK'}.`);
+        setShowRejectModal(false);
+        setRejectReason('');
+        setApproveNote('');
+        setSuccessMessage(`Pengajuan ${activeItem.kodePengajuan} berhasil di-${status === 'APPROVED' ? 'SETUJUI' : 'TOLAK'}.`);
+        setShowSuccessModal(true);
       } else {
         alert('Gagal memproses pengajuan.');
       }
@@ -89,51 +106,73 @@ export default function SekretarisPortal() {
       <div className="flex flex-1 overflow-hidden">
         
         {/* Left Sidebar: Queue List */}
-        <div className="w-1/3 bg-background border-r border-outline flex flex-col z-0">
-          <div className="p-6 border-b border-outline bg-card">
-            <h2 className="font-bold text-lg flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">inbox</span> 
-              Antrean Masuk ({queue.length})
-            </h2>
+        <div className="w-[300px] flex-shrink-0 bg-[#FDFCFB] border-r border-[#F3F4F6] flex flex-col z-0">
+          <div className="flex flex-col items-start p-4 gap-4 w-full h-[106px] border-b border-[#F3F4F6]">
+            <div className="flex flex-row items-center gap-2 w-full">
+              <span className="material-symbols-outlined text-[#D4AF37] text-[20px]">inbox</span>
+              <h2 className="font-['Inter'] font-bold text-[14px] leading-[20px] text-[#1F2937]">Antrean Masuk ({queue.length})</h2>
+            </div>
+            
+            <div className="w-full h-[38px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[4px] flex items-center px-3 relative">
+              <span className="material-symbols-outlined text-[#9CA3AF] text-[16px] absolute left-3">search</span>
+              <input 
+                type="text" 
+                placeholder="Cari request..." 
+                className="w-full bg-transparent outline-none pl-7 font-['Inter'] text-[14px] text-[#1F2937] placeholder:text-[#6B7280]"
+              />
+            </div>
           </div>
           
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto w-full border-t border-[#F3F4F6] flex flex-col">
             {loading ? (
-              <div className="text-center p-8 text-muted-foreground animate-pulse">Memuat antrean...</div>
+              <div className="text-center p-8 text-[#6B7280] animate-pulse font-['Inter'] text-[14px]">Memuat antrean...</div>
             ) : queue.length === 0 ? (
-              <div className="text-center p-8 text-muted-foreground">Tidak ada antrean saat ini.</div>
+              <div className="text-center p-8 text-[#6B7280] font-['Inter'] text-[14px]">Tidak ada antrean saat ini.</div>
             ) : (
-              queue.map((item) => (
-                <div 
-                  key={item.kodePengajuan}
-                  onClick={() => setActiveItem(item)}
-                  className={`p-5 rounded-lg border cursor-pointer transition-all ${
-                    activeItem?.kodePengajuan === item.kodePengajuan 
-                      ? 'bg-card border-primary shadow-[0_4px_12px_-2px_rgba(212,154,0,0.15)] scale-[1.02]' 
-                      : 'bg-card/50 border-outline hover:border-primary/50'
-                  }`}
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <span className="text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-2 py-1 rounded-sm">
-                      {item.kodePengajuan}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(item.tanggalPengajuan).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
+              queue.map((item) => {
+                const isActive = activeItem?.kodePengajuan === item.kodePengajuan;
+                return (
+                  <div 
+                    key={item.kodePengajuan}
+                    onClick={() => setActiveItem(item)}
+                    className={`flex flex-col items-start p-4 w-full cursor-pointer transition-colors ${
+                      isActive 
+                        ? 'bg-[#FDF9E7] border-l-[4px] border-l-[#D4AF37] border-b border-b-transparent h-[86px]' 
+                        : 'bg-transparent border-b border-[#F3F4F6] h-[87px] hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex flex-row justify-between items-start w-full mb-1">
+                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase tracking-[0.5px] ${isActive ? 'text-[#D4AF37]' : 'text-[#9CA3AF]'}`}>
+                        {item.kodePengajuan}
+                      </span>
+                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase ${isActive ? 'text-[#D4AF37]' : 'text-[#9CA3AF]'}`}>
+                        {new Date(item.tanggalPengajuan + 'Z').toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                    <div className="w-full mt-1">
+                      <h3 className="font-['Inter'] font-bold text-[14px] leading-[20px] text-[#1F2937] truncate">{item.requester}</h3>
+                    </div>
+                    <div className="w-full mt-[2px]">
+                      <p className="font-['Inter'] font-normal text-[10px] leading-[15px] text-[#6B7280] truncate">{item.tipeLayanan}</p>
+                    </div>
                   </div>
-                  <h3 className="font-heading font-bold text-lg mt-2">{item.requester}</h3>
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{item.tipeLayanan}</p>
-                </div>
-              ))
+                );
+              })
             )}
+          </div>
+
+          <div className="flex flex-col justify-center items-center py-[18.5px] px-[16px] w-full h-[57px] bg-[#F9FAFB] border-t border-[#F3F4F6] shrink-0">
+            <span className="font-['Inter'] font-bold text-[9px] leading-[14px] text-[#9CA3AF] tracking-[0.9px] uppercase text-center">
+              MENAMPILKAN {queue.length} REQUEST
+            </span>
           </div>
         </div>
 
         {/* Right Content: Detail View */}
-        <div className="w-2/3 bg-card flex flex-col relative z-0">
+        <div className="flex-1 bg-card flex flex-col relative z-0">
           {activeItem ? (
             <div className="flex flex-col h-full">
-              <div className="p-10 flex-1 overflow-y-auto">
+              <div className="p-10 flex-1 overflow-y-auto pb-32">
                 <div className="flex items-center gap-3 mb-8">
                   <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-yellow-200">
                     Menunggu Review
@@ -144,49 +183,111 @@ export default function SekretarisPortal() {
                 
                 <div className="grid grid-cols-2 gap-8 mb-10">
                   <div className="bg-background border border-outline p-6 rounded-lg">
-                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pemohon</p>
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pemohon & NIK</p>
                     <p className="font-bold text-xl">{activeItem.requester}</p>
+                    <p className="text-sm text-secondary/60 mt-1">{activeItem.nik || '-'}</p>
                   </div>
                   <div className="bg-background border border-outline p-6 rounded-lg">
                     <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Tanggal Pengajuan</p>
                     <p className="font-bold text-xl">
-                      {new Date(activeItem.tanggalPengajuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {new Date(activeItem.tanggalPengajuan + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </p>
+                  </div>
+                  <div className="bg-background border border-outline p-6 rounded-lg">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Group Pemohon</p>
+                    <p className="font-bold text-xl uppercase">{activeItem.group || '-'}</p>
+                  </div>
+                  <div className="bg-background border border-outline p-6 rounded-lg">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Jenis Permintaan</p>
+                    <p className="font-bold text-xl capitalize">{activeItem.jenisPermintaan || '-'}</p>
                   </div>
                 </div>
 
                 <div className="mb-10">
                   <h3 className="font-heading text-2xl font-bold mb-4 border-b border-outline pb-2">Detail Layanan</h3>
                   <div className="bg-background border border-outline p-6 rounded-lg">
-                    <p className="text-sm font-bold text-primary uppercase tracking-widest mb-1">{activeItem.tipeLayanan}</p>
-                    <p className="text-foreground leading-relaxed">{activeItem.deskripsi}</p>
+                    <div className="mb-4 space-y-5">
+                      {activeItem.tipeLayanan.split(',').map((layanan, idx) => {
+                        const deskripsis = activeItem.deskripsi.split('|');
+                        const desc = deskripsis[idx] ? deskripsis[idx].trim() : deskripsis[0]?.trim();
+                        return (
+                          <div key={idx} className="flex flex-col gap-1 border-l-2 border-primary/40 pl-3">
+                            <span className="text-sm font-bold text-primary uppercase tracking-widest">{layanan.trim()}</span>
+                            <span className="text-sm text-foreground leading-relaxed">{desc}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1 mt-6 border-t border-outline/50 pt-4">Periode Layanan</p>
+                    <p className="text-sm font-medium">
+                      {activeItem.tanggalMulai ? new Date(activeItem.tanggalMulai).toLocaleDateString('id-ID') : '-'} s.d. {activeItem.tanggalSelesai ? new Date(activeItem.tanggalSelesai).toLocaleDateString('id-ID') : '-'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mb-10">
+                  <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary">rate_review</span>
+                    Catatan Persetujuan
+                  </h3>
+                  <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
+                    <label className="block text-sm font-bold mb-2">Remarks / Pesan Tambahan (Opsional)</label>
+                    <p className="text-xs text-muted-foreground mb-4">Tambahkan pesan yang akan diteruskan ke pihak selanjutnya jika disetujui.</p>
+                    <textarea 
+                      className="w-full bg-background border border-outline rounded-lg p-4 focus:border-primary outline-none min-h-[100px] text-sm shadow-inner"
+                      placeholder="Tuliskan pesan atau catatan tambahan di sini..."
+                      value={approveNote}
+                      onChange={(e) => setApproveNote(e.target.value)}
+                    ></textarea>
                   </div>
                 </div>
 
                 <div>
                   <h3 className="font-heading text-2xl font-bold mb-4 border-b border-outline pb-2">Dokumen Nota Dinas</h3>
-                  <div className="border-2 border-dashed border-outline bg-background/50 rounded-lg p-10 flex flex-col items-center justify-center cursor-pointer hover:bg-background transition-colors">
-                    <span className="material-symbols-outlined text-5xl text-muted-foreground mb-2">picture_as_pdf</span>
-                    <p className="font-bold">ND_Permintaan_Akses.pdf</p>
-                    <p className="text-sm text-muted-foreground">Klik untuk mengunduh / melihat dokumen</p>
-                  </div>
+                  {activeItem.lampiranNdUrl ? (
+                    <div className="bg-background/50 border border-outline rounded-lg p-6 flex flex-col items-center justify-center">
+                      <span className="material-symbols-outlined text-5xl text-primary mb-2">picture_as_pdf</span>
+                      <p className="font-bold mb-4">Nota_Dinas_Terlampir</p>
+                      <div className="flex gap-4">
+                        <button 
+                          onClick={() => {
+                            setPdfUrl(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}#toolbar=0&navpanes=0&view=FitH`);
+                            setShowPdfModal(true);
+                          }}
+                          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 font-bold transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-sm">visibility</span> Preview
+                        </button>
+                        <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-primary text-primary rounded-md hover:bg-primary/5 font-bold transition-colors">
+                          <span className="material-symbols-outlined text-sm">download</span> Download
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="border-2 border-dashed border-outline bg-background/50 rounded-lg p-10 flex flex-col items-center justify-center">
+                      <span className="material-symbols-outlined text-5xl text-muted-foreground mb-2">description</span>
+                      <p className="font-bold">Tidak ada lampiran</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Action Bar */}
-              <div className="p-6 border-t border-outline bg-background flex gap-4">
-                <button 
-                  onClick={() => handleAction('REJECTED')}
-                  className="flex-1 py-4 border-2 border-destructive text-destructive font-bold uppercase tracking-widest rounded-md hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2"
-                >
-                  <span className="material-symbols-outlined">cancel</span> Tolak
-                </button>
-                <button 
-                  onClick={() => handleAction('APPROVED')}
-                  className="flex-1 py-4 bg-primary text-white font-bold uppercase tracking-widest rounded-md hover:bg-[#b88500] shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2"
-                >
-                  Teruskan ke Direktur <span className="material-symbols-outlined">forward</span>
-                </button>
+              {/* Sticky Bottom Bar with Giant Buttons */}
+              <div className="absolute bottom-0 left-0 w-full p-6 pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-card via-card/95 to-transparent">
+                <div className="max-w-4xl w-full flex gap-4 pointer-events-auto">
+                    <button 
+                      onClick={() => setShowRejectModal(true)}
+                      className="w-1/3 h-16 border-2 border-destructive text-destructive font-bold text-xl uppercase tracking-widest rounded-lg bg-card hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2 shadow-lg"
+                    >
+                      Tolak
+                    </button>
+                    <button 
+                      onClick={() => handleAction('APPROVED')}
+                      className="w-2/3 h-16 bg-primary text-white font-bold text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
+                    >
+                      Setujui Permintaan <span className="material-symbols-outlined">check_circle</span>
+                    </button>
+                </div>
               </div>
             </div>
           ) : (
@@ -200,6 +301,93 @@ export default function SekretarisPortal() {
           )}
         </div>
       </div>
+
+      {showPdfModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-6 bg-black/60 backdrop-blur-md">
+          <div className="bg-background w-full max-w-4xl h-[95vh] rounded-2xl shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden border border-outline/50 ring-1 ring-white/10">
+            <div className="flex justify-between items-center px-6 py-4 border-b border-outline bg-gradient-to-r from-background to-muted/30">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-primary/10 rounded-xl text-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined">picture_as_pdf</span>
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-lg text-foreground">Preview Nota Dinas</h3>
+                  <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mt-0.5">Dokumen Terlampir</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setShowPdfModal(false)} 
+                className="w-10 h-10 flex items-center justify-center text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-colors"
+                title="Tutup Preview"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="flex-1 w-full bg-[#323639] relative">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white/50 z-0">
+                <span className="material-symbols-outlined text-5xl mb-3 animate-pulse">hourglass_empty</span>
+                <p className="text-sm font-medium tracking-wide">Memuat dokumen PDF...</p>
+              </div>
+              <iframe src={pdfUrl} className="w-full h-full border-none absolute inset-0 z-10 bg-transparent" title="PDF Preview" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Modal */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 bg-black/50 z-[150] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-background rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-outline animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="material-symbols-outlined text-4xl">check_circle</span>
+            </div>
+            <h3 className="font-heading font-bold text-xl mb-2">Berhasil!</h3>
+            <p className="text-muted-foreground text-sm mb-6">{successMessage}</p>
+            <button 
+              onClick={() => setShowSuccessModal(false)}
+              className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-[#b88500] transition-colors uppercase tracking-widest text-sm"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Reject Modal */}
+      {showRejectModal && (
+        <div className="fixed inset-0 bg-black/50 z-[150] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-background rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-outline animate-in zoom-in-95 duration-200">
+            <h3 className="font-heading font-bold text-xl mb-2 text-destructive flex items-center gap-2">
+              <span className="material-symbols-outlined">warning</span>
+              Tolak Pengajuan
+            </h3>
+            <p className="text-muted-foreground text-sm mb-4">
+              Anda yakin ingin menolak pengajuan <strong>{activeItem?.kodePengajuan}</strong>? Silakan masukkan alasan penolakan di bawah ini.
+            </p>
+            <textarea 
+              className="w-full bg-background border border-outline rounded-lg p-4 focus:border-destructive outline-none min-h-[120px] text-sm mb-6 shadow-inner"
+              placeholder="Masukkan alasan penolakan..."
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+            ></textarea>
+            <div className="flex gap-4">
+              <button 
+                onClick={() => setShowRejectModal(false)}
+                className="flex-1 py-3 bg-background border border-outline text-foreground font-bold rounded-lg hover:bg-muted transition-colors uppercase tracking-widest text-sm"
+              >
+                Batal
+              </button>
+              <button 
+                onClick={() => handleAction('REJECTED')}
+                disabled={!rejectReason.trim()}
+                className="flex-1 py-3 bg-destructive text-white font-bold rounded-lg hover:bg-destructive/90 transition-colors uppercase tracking-widest text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Konfirmasi Tolak
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

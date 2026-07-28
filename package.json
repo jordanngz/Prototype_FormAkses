@@ -1,0 +1,23 @@
+{
+  "name": "dump_prototype",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jordanngz/Prototype_FormAkses.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jordanngz/Prototype_FormAkses/issues"
+  },
+  "homepage": "https://github.com/jordanngz/Prototype_FormAkses#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "@types/node": "^26.1.2"
+  }
+}

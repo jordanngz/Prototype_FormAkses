@@ -19,7 +19,7 @@ interface HistoryItem {
 }
 
 interface HistoryApprovalProps {
-  role: 'Sekretaris' | 'AppSupport';
+  role: 'Sekretaris' | 'AppSupport' | 'DIREKTUR';
   title: string;
   subtitle: string;
   approvalLink: string;
@@ -137,7 +137,7 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
       <div className="flex flex-col gap-2">
         {parts.map((part, index) => {
           // Optionally bold the bracketed part for better readability
-          const match = part.match(/^(\[[^\]]+\])(.*)/s);
+          const match = part.match(/^(\[[^\]]+\])([\s\S]*)/);
           if (match) {
             return (
               <div key={index} className="flex flex-col">

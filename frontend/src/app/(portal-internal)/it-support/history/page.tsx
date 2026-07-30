@@ -5,7 +5,7 @@ export default function ITSupportHistoryPage() {
     <HistoryApproval 
       role="AppSupport"
       title="IT Support Portal"
-      subtitle="History Penugasan"
+      subtitle="Riwayat Penugasan"
       approvalLink="/it-support"
     />
   );

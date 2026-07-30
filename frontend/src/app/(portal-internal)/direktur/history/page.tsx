@@ -5,7 +5,7 @@ export default function DirekturHistoryPage() {
     <HistoryApproval 
       role="DIREKTUR"
       title="Dashboard Direktur"
-      subtitle="History Persetujuan"
+      subtitle="Riwayat Persetujuan"
       approvalLink="/direktur"
     />
   );

@@ -27,19 +27,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "C:\\Users\\BRAVO\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/app/src/FormAcces.Application/FormAcces.Application.csproj",
+      "projectUniqueName": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj",
       "projectName": "FormAcces.Application",
-      "projectPath": "/app/src/FormAcces.Application/FormAcces.Application.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/app/src/FormAcces.Application/obj/",
+      "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj",
+      "packagesPath": "C:\\Users\\BRAVO\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\BRAVO\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -52,8 +52,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "/app/src/FormAcces.Domain/FormAcces.Domain.csproj": {
-              "projectPath": "/app/src/FormAcces.Domain/FormAcces.Domain.csproj"
+            "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj": {
+              "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Domain\\FormAcces.Domain.csproj"
             }
           }
         }
@@ -90,7 +90,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.302/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

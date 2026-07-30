@@ -5,7 +5,7 @@ export default function SekretarisHistoryPage() {
     <HistoryApproval 
       role="Sekretaris"
       title="Sekretaris Portal"
-      subtitle="History Approval"
+      subtitle="Riwayat Pengajuan"
       approvalLink="/sekretaris"
     />
   );

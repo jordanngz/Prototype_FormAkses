@@ -59,9 +59,14 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex bg-white font-sans text-gray-800">
+    <main className="min-h-screen flex font-sans text-gray-800 bg-[#F9FAFB] lg:bg-white relative">
+      {/* Mobile Background */}
+      <div className="absolute inset-0 z-0 lg:hidden pointer-events-none">
+        <Image src="/LPS-login.png" alt="Bg" fill className="object-cover opacity-[0.03]" />
+      </div>
+
       {/* Left Pane - Background Image */}
-      <section className="relative lg:flex w-1/2 min-h-screen ">
+      <section className="relative hidden lg:flex w-1/2 min-h-screen ">
         <div className=" " />
         <Image 
           src="/LPS-login.png" 
@@ -77,8 +82,8 @@ export default function LoginPage() {
       </section>
 
       {/* Right Pane - Login Form */}
-      <section className="flex-1 flex flex-col justify-center items-center bg-white px-8 md:px-16 lg:px-24 xl:px-32 relative">
-        <div className="w-full max-w-[460px]">
+      <section className="flex-1 flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 lg:px-24 xl:px-32 relative py-8 lg:py-0 z-10">
+        <div className="w-full max-w-[460px] bg-white p-6 sm:p-10 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:shadow-none lg:p-0 lg:bg-transparent border border-gray-100 lg:border-none">
           {/* Header */}
           <div className="flex items-center gap-3 mb-10">
              <Image src="/lps-logo.png" alt="LPS" width={40} height={40} className="w-10 h-10 object-contain drop-shadow-sm" />
@@ -162,12 +167,12 @@ export default function LoginPage() {
 
           <hr className="my-10 border-gray-100" />
 
-          <div className="flex items-center gap-3 text-gray-400 text-[12px] mb-8">
+          <div className="flex flex-col sm:flex-row items-center gap-3 text-gray-400 text-[12px] mb-8 text-center sm:text-left">
             <span className="material-symbols-outlined text-[18px]">gpp_good</span>
             <span>Sistem terenkripsi end-to-end dengan protokol keamanan perbankan.</span>
           </div>
 
-          <div className="flex items-center justify-between text-[13px] text-gray-500 font-medium">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0 text-[13px] text-gray-500 font-medium">
             <Link href="#" className="hover:text-gray-800 transition-colors">Bantuan IT</Link>
             <Link href="#" className="hover:text-gray-800 transition-colors">Panduan Pengguna</Link>
             <Link href="#" className="hover:text-gray-800 transition-colors">Kebijakan Privasi</Link>

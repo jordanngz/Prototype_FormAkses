@@ -14,6 +14,13 @@ interface QueueItem {
   tanggalMulai?: string;
   tanggalSelesai?: string;
   lampiranNdUrl?: string;
+  remarks?: {
+    nama: string;
+    role: string;
+    status: string;
+    catatan: string;
+    tanggal: string;
+  }[];
 }
 
 export default function SekretarisPortal() {
@@ -90,23 +97,33 @@ export default function SekretarisPortal() {
   return (
     <div className="flex flex-col flex-1 h-screen overflow-hidden">
       {/* Header */}
-      <header className="bg-card border-b border-outline px-8 py-5 flex justify-between items-center shadow-sm z-10">
-        <div className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-3xl">admin_panel_settings</span>
-          <div>
-            <h1 className="font-heading text-2xl font-bold text-foreground">Sekretaris Portal</h1>
-            <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">Review Nota Dinas</p>
+      <header className="bg-[#FAF9F6] border-b border-[#CAC4D0] py-4 sm:py-0 sm:h-[76px] flex flex-col sm:flex-row items-stretch sm:items-center px-4 sm:px-6 justify-between flex-shrink-0 z-10 gap-4 sm:gap-0">
+        <div className="flex justify-between items-center sm:w-auto w-full">
+          <div className="flex flex-col items-start sm:mr-8 text-left">
+            <h1 className="font-['Public_Sans'] font-bold text-lg sm:text-[20px] leading-tight sm:leading-[28px] text-[#D4AF37] tracking-[-0.5px]">Sekretaris Portal</h1>
+            <span className="font-['Public_Sans'] font-semibold text-[10px] leading-[15px] tracking-[1px] text-[#4A4A4A] uppercase">Review Form Pengajuan</span>
           </div>
+          
+          <Link href="/login" className="sm:hidden flex items-center justify-center p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border border-red-100">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </Link>
         </div>
-        <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-background border border-outline rounded-md text-sm font-bold text-muted-foreground hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-lg">logout</span> Logout
+        
+        <div className="flex items-center gap-6 sm:ml-8 lg:ml-16 justify-start w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <span className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 sm:border-0 sm:pb-0 whitespace-nowrap">Persetujuan</span>
+          <Link href="/sekretaris/history" className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#939393] hover:text-[#111827] transition-colors pb-1 sm:pb-0 whitespace-nowrap">Riwayat</Link>
+        </div>
+
+        <Link href="/login" className="hidden sm:flex items-center justify-center gap-2 px-4 py-1.5 border border-[#CAC4D0] rounded hover:bg-gray-100 transition-colors text-black">
+          <span className="material-symbols-outlined text-[16px]">logout</span>
+          <span className="font-['Public_Sans'] font-medium text-[14px]">Logout</span>
         </Link>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col md:flex-row flex-1 overflow-hidden relative">
         
         {/* Left Sidebar: Queue List */}
-        <div className="w-[300px] flex-shrink-0 bg-[#FDFCFB] border-r border-[#F3F4F6] flex flex-col z-0">
+        <div className={`w-full md:w-[300px] flex-shrink-0 bg-[#FDFCFB] border-b md:border-b-0 md:border-r border-[#F3F4F6] flex-col z-0 md:h-auto ${activeItem ? 'hidden md:flex' : 'flex h-full'}`}>
           <div className="flex flex-col items-start p-4 gap-4 w-full h-[106px] border-b border-[#F3F4F6]">
             <div className="flex flex-row items-center gap-2 w-full">
               <span className="material-symbols-outlined text-[#D4AF37] text-[20px]">inbox</span>
@@ -123,37 +140,39 @@ export default function SekretarisPortal() {
             </div>
           </div>
           
-          <div className="flex-1 overflow-y-auto w-full border-t border-[#F3F4F6] flex flex-col">
+          <div className="flex-1 overflow-y-auto w-full p-4 flex flex-col gap-3 bg-gray-50/50">
             {loading ? (
               <div className="text-center p-8 text-[#6B7280] animate-pulse font-['Inter'] text-[14px]">Memuat antrean...</div>
             ) : queue.length === 0 ? (
               <div className="text-center p-8 text-[#6B7280] font-['Inter'] text-[14px]">Tidak ada antrean saat ini.</div>
             ) : (
-              queue.map((item) => {
+              queue.map((item, index) => {
                 const isActive = activeItem?.kodePengajuan === item.kodePengajuan;
                 return (
                   <div 
                     key={item.kodePengajuan}
+                    id={`queue-item-${index}`}
+                    data-testid="queue-item"
                     onClick={() => setActiveItem(item)}
-                    className={`flex flex-col items-start p-4 w-full cursor-pointer transition-colors ${
+                    className={`flex flex-col items-start p-4 w-full cursor-pointer transition-all rounded-xl border ${
                       isActive 
-                        ? 'bg-[#FDF9E7] border-l-[4px] border-l-[#D4AF37] border-b border-b-transparent h-[86px]' 
-                        : 'bg-transparent border-b border-[#F3F4F6] h-[87px] hover:bg-gray-50'
+                        ? 'bg-primary/5 border-primary shadow-sm' 
+                        : 'bg-card border-outline hover:border-primary/50 hover:shadow-sm'
                     }`}
                   >
-                    <div className="flex flex-row justify-between items-start w-full mb-1">
-                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase tracking-[0.5px] ${isActive ? 'text-[#D4AF37]' : 'text-[#9CA3AF]'}`}>
+                    <div className="flex flex-row justify-between items-start w-full mb-2">
+                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase tracking-[0.5px] ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
                         {item.kodePengajuan}
                       </span>
-                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase ${isActive ? 'text-[#D4AF37]' : 'text-[#9CA3AF]'}`}>
+                      <span className={`font-['Inter'] font-bold text-[10px] leading-[15px] uppercase ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
                         {new Date(item.tanggalPengajuan + 'Z').toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <div className="w-full mt-1">
-                      <h3 className="font-['Inter'] font-bold text-[14px] leading-[20px] text-[#1F2937] truncate">{item.requester}</h3>
+                    <div className="w-full mb-1">
+                      <h3 className="font-['Inter'] font-bold text-sm text-foreground truncate">{item.requester}</h3>
                     </div>
-                    <div className="w-full mt-[2px]">
-                      <p className="font-['Inter'] font-normal text-[10px] leading-[15px] text-[#6B7280] truncate">{item.tipeLayanan}</p>
+                    <div className="w-full">
+                      <p className="font-['Inter'] font-normal text-xs text-muted-foreground line-clamp-2">{item.tipeLayanan}</p>
                     </div>
                   </div>
                 );
@@ -169,19 +188,25 @@ export default function SekretarisPortal() {
         </div>
 
         {/* Right Content: Detail View */}
-        <div className="flex-1 bg-card flex flex-col relative z-0">
+        <div className={`flex-1 bg-card flex-col relative z-0 overflow-y-auto ${activeItem ? 'flex' : 'hidden md:flex'}`}>
           {activeItem ? (
             <div className="flex flex-col h-full">
-              <div className="p-10 flex-1 overflow-y-auto pb-32">
-                <div className="flex items-center gap-3 mb-8">
+              <div className="md:hidden flex items-center p-4 border-b border-outline bg-background sticky top-0 z-20 shadow-sm">
+                <button onClick={() => setActiveItem(null)} className="flex items-center gap-2 font-bold text-muted-foreground hover:text-foreground">
+                  <span className="material-symbols-outlined">arrow_back</span>
+                  Kembali ke Antrean
+                </button>
+              </div>
+              <div className="p-4 sm:p-10 flex-1 pb-32">
+                <div className="flex items-center gap-3 mb-6 sm:mb-8">
                   <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-yellow-200">
                     Menunggu Review
                   </span>
                 </div>
                 
-                <h2 className="font-heading text-4xl font-bold mb-8">{activeItem.kodePengajuan}</h2>
+                <h2 className="font-heading text-2xl sm:text-4xl font-bold mb-6 sm:mb-8">{activeItem.kodePengajuan}</h2>
                 
-                <div className="grid grid-cols-2 gap-8 mb-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 mb-8 sm:mb-10">
                   <div className="bg-background border border-outline p-6 rounded-lg">
                     <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pemohon & NIK</p>
                     <p className="font-bold text-xl">{activeItem.requester}</p>
@@ -225,6 +250,31 @@ export default function SekretarisPortal() {
                   </div>
                 </div>
 
+                {activeItem.remarks && activeItem.remarks.length > 0 && (
+                  <div className="mb-10">
+                    <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
+                      <span className="material-symbols-outlined text-primary">history</span>
+                      Catatan Sebelumnya
+                    </h3>
+                    <div className="space-y-4">
+                      {activeItem.remarks.map((remark, idx) => (
+                        <div key={idx} className="bg-background border border-outline rounded-lg p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <p className="font-bold">{remark.nama} <span className="text-muted-foreground font-normal">({remark.role})</span></p>
+                              <p className="text-xs text-muted-foreground">{new Date(remark.tanggal + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                            </div>
+                            <span className={`px-2 py-1 text-xs font-bold rounded-sm uppercase tracking-widest ${remark.status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {remark.status}
+                            </span>
+                          </div>
+                          <p className="text-sm mt-2 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="mb-10">
                   <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
                     <span className="material-symbols-outlined text-primary">rate_review</span>
@@ -243,22 +293,24 @@ export default function SekretarisPortal() {
                 </div>
 
                 <div>
-                  <h3 className="font-heading text-2xl font-bold mb-4 border-b border-outline pb-2">Dokumen Nota Dinas</h3>
+                  <h3 className="font-heading text-xl sm:text-2xl font-bold mb-4 border-b border-outline pb-2">Dokumen Nota Dinas</h3>
                   {activeItem.lampiranNdUrl ? (
-                    <div className="bg-background/50 border border-outline rounded-lg p-6 flex flex-col items-center justify-center">
-                      <span className="material-symbols-outlined text-5xl text-primary mb-2">picture_as_pdf</span>
-                      <p className="font-bold mb-4">Nota_Dinas_Terlampir</p>
-                      <div className="flex gap-4">
+                    <div className="bg-background/50 border border-outline rounded-lg p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="material-symbols-outlined text-4xl sm:text-5xl text-primary">picture_as_pdf</span>
+                        <p className="font-bold break-all text-sm sm:text-base">Nota_Dinas_Terlampir</p>
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
                         <button 
                           onClick={() => {
                             setPdfUrl(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}#toolbar=0&navpanes=0&view=FitH`);
                             setShowPdfModal(true);
                           }}
-                          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 font-bold transition-colors"
+                          className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 font-bold transition-colors w-full sm:w-auto text-sm"
                         >
                           <span className="material-symbols-outlined text-sm">visibility</span> Preview
                         </button>
-                        <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-primary text-primary rounded-md hover:bg-primary/5 font-bold transition-colors">
+                        <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-4 py-2 bg-background border border-primary text-primary rounded-md hover:bg-primary/5 font-bold transition-colors w-full sm:w-auto text-sm">
                           <span className="material-symbols-outlined text-sm">download</span> Download
                         </a>
                       </div>
@@ -273,17 +325,17 @@ export default function SekretarisPortal() {
               </div>
 
               {/* Sticky Bottom Bar with Giant Buttons */}
-              <div className="absolute bottom-0 left-0 w-full p-6 pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-card via-card/95 to-transparent">
-                <div className="max-w-4xl w-full flex gap-4 pointer-events-auto">
+              <div className="sticky sm:absolute bottom-0 left-0 w-full p-4 sm:p-6 pt-8 sm:pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-card via-card/95 to-transparent">
+                <div className="max-w-4xl w-full flex flex-col sm:flex-row gap-3 sm:gap-4 pointer-events-auto">
                     <button 
                       onClick={() => setShowRejectModal(true)}
-                      className="w-1/3 h-16 border-2 border-destructive text-destructive font-bold text-xl uppercase tracking-widest rounded-lg bg-card hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2 shadow-lg"
+                      className="w-full sm:w-1/3 h-12 sm:h-16 border-2 border-destructive text-destructive font-bold text-base sm:text-xl uppercase tracking-widest rounded-lg bg-card hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2 shadow-lg"
                     >
                       Tolak
                     </button>
                     <button 
                       onClick={() => handleAction('APPROVED')}
-                      className="w-2/3 h-16 bg-primary text-white font-bold text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
+                      className="w-full sm:w-2/3 h-14 sm:h-16 bg-primary text-white font-bold text-base sm:text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
                     >
                       Setujui Permintaan <span className="material-symbols-outlined">check_circle</span>
                     </button>
@@ -311,7 +363,7 @@ export default function SekretarisPortal() {
                   <span className="material-symbols-outlined">picture_as_pdf</span>
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-lg text-foreground">Preview Nota Dinas</h3>
+                  <h3 className="font-heading font-bold text-lg text-foreground">Preview form pengajuan</h3>
                   <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mt-0.5">Dokumen Terlampir</p>
                 </div>
               </div>
@@ -370,7 +422,7 @@ export default function SekretarisPortal() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
             ></textarea>
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <button 
                 onClick={() => setShowRejectModal(false)}
                 className="flex-1 py-3 bg-background border border-outline text-foreground font-bold rounded-lg hover:bg-muted transition-colors uppercase tracking-widest text-sm"

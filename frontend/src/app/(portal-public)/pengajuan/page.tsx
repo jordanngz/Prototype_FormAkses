@@ -91,20 +91,20 @@ export default function PengajuanForm() {
 
   return (
     <>
-      <div className="bg-secondary text-on-secondary py-20 px-6">
+      <div className="bg-secondary text-on-secondary py-12 md:py-20 px-4 sm:px-6">
         <div className="max-w-container-max mx-auto text-center md:text-left">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 font-heading">Portal Publik Formulir Akses</h1>
-          <p className="text-on-secondary/70 text-lg max-w-2xl leading-relaxed">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 font-heading">Portal Publik Formulir Akses</h1>
+          <p className="text-on-secondary/70 text-base sm:text-lg max-w-2xl leading-relaxed mx-auto md:mx-0">
             Silakan lengkapi rincian permintaan layanan teknis Anda. Pastikan semua bidang wajib diisi dengan akurat untuk pemrosesan yang tepat waktu.
           </p>
         </div>
       </div>
 
-      <div className="w-full max-w-container-max mx-auto px-6 -mt-10 pb-32">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+      <div className="w-full max-w-container-max mx-auto px-4 sm:px-6 -mt-6 sm:-mt-10 pb-20 sm:pb-32 relative z-10">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6 sm:gap-8">
           
           {/* Section: Pemohon */}
-          <section className="bg-surface p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-6">
+          <section className="bg-surface p-5 sm:p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-5 sm:gap-6">
             <div className="flex items-center gap-3 border-b border-outline pb-4">
               <span className="material-symbols-outlined text-primary text-3xl">person</span>
               <h2 className="text-2xl font-bold font-heading">Pemohon</h2>
@@ -177,7 +177,7 @@ export default function PengajuanForm() {
           </section>
 
           {/* Section: Detail Permintaan */}
-          <section className="bg-surface p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-6">
+          <section className="bg-surface p-5 sm:p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-5 sm:gap-6">
             <div className="flex items-center gap-3 border-b border-outline pb-4">
               <span className="material-symbols-outlined text-primary text-3xl">description</span>
               <h2 className="text-2xl font-bold font-heading">Detail Permintaan</h2>
@@ -269,7 +269,7 @@ export default function PengajuanForm() {
           </section>
 
           {/* Section: Layanan */}
-          <section className="bg-surface p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-6">
+          <section className="bg-surface p-5 sm:p-8 rounded-lg border border-outline shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] flex flex-col gap-5 sm:gap-6">
             <div className="flex items-center gap-3 border-b border-outline pb-4">
               <span className="material-symbols-outlined text-primary text-3xl">settings_input_component</span>
               <h2 className="text-2xl font-bold font-heading">Layanan</h2>
@@ -293,7 +293,7 @@ export default function PengajuanForm() {
                     <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-secondary/40 pointer-events-none">expand_more</span>
                   </div>
                   
-                  <div className="w-full md:w-2/3 flex gap-2">
+                  <div className="w-full md:w-2/3 flex flex-col sm:flex-row gap-2">
                     <input 
                       type="text" 
                       name={`detailLayanan_${item.id}`} 
@@ -304,9 +304,10 @@ export default function PengajuanForm() {
                       <button 
                         type="button" 
                         onClick={() => handleRemoveLayanan(item.id)}
-                        className="p-4 text-secondary/30 hover:text-red-500 transition-colors"
+                        className="p-4 text-secondary/30 hover:text-red-500 transition-colors bg-red-50 sm:bg-transparent rounded-md flex justify-center items-center gap-2"
                       >
                         <span className="material-symbols-outlined">delete</span>
+                        <span className="sm:hidden font-semibold">Hapus</span>
                       </button>
                     )}
                   </div>
@@ -364,23 +365,23 @@ export default function PengajuanForm() {
       {/* Success Modal */}
       {showModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white max-w-[788px] w-full rounded-lg shadow-[0px_4px_4px_rgba(0,0,0,0.25)] p-8 flex flex-col items-center text-center gap-10">
-            <div className="flex flex-col items-center gap-5 w-[350px]">
-              <div className="w-[134px] h-[138px] border-2 border-[#D49A00] rounded-full flex items-center justify-center">
-                <span className="material-symbols-outlined text-[60px] text-[#D49A00]">check</span>
+          <div className="bg-white max-w-[788px] w-full rounded-lg shadow-[0px_4px_4px_rgba(0,0,0,0.25)] p-6 sm:p-8 flex flex-col items-center text-center gap-6 sm:gap-10 max-h-[90vh] overflow-y-auto">
+            <div className="flex flex-col items-center gap-4 sm:gap-5 w-full sm:w-[350px]">
+              <div className="w-[100px] h-[100px] sm:w-[134px] sm:h-[138px] border-2 border-[#D49A00] rounded-full flex items-center justify-center">
+                <span className="material-symbols-outlined text-[48px] sm:text-[60px] text-[#D49A00]">check</span>
               </div>
               <div className="flex flex-col gap-2">
-                <h2 className="text-[28px] font-semibold text-[#191C1E] leading-[36px]">Berhasil</h2>
+                <h2 className="text-xl sm:text-[28px] font-semibold text-[#191C1E] leading-tight sm:leading-[36px]">Berhasil</h2>
               </div>
             </div>
             
-            <p className="text-[24px] leading-[26px] text-[#45464F] max-w-[510px]">
+            <p className="text-lg sm:text-[24px] leading-relaxed sm:leading-[26px] text-[#45464F] max-w-[510px]">
               Permintaan dukungan TI Anda telah dicatat. Harap simpan kode referensi di bawah ini untuk pelacakan.
             </p>
 
-            <div className="w-full bg-[#F0F2F6] border border-[#C6C5CF] rounded-[4px] py-6 px-8 flex flex-col items-center gap-1">
-              <span className="text-[20px] font-medium text-[#45464F] tracking-[1.2px] uppercase leading-[16px] mb-2">KODE REFERENSI</span>
-              <span className="text-[30px] font-semibold font-mono tracking-tight text-[#191C1E] leading-[21px] mt-1">{returnedKode}</span>
+            <div className="w-full bg-[#F0F2F6] border border-[#C6C5CF] rounded-[4px] py-4 sm:py-6 px-4 sm:px-8 flex flex-col items-center gap-1">
+              <span className="text-sm sm:text-[20px] font-medium text-[#45464F] tracking-[1.2px] uppercase leading-tight sm:leading-[16px] mb-1 sm:mb-2">KODE REFERENSI</span>
+              <span className="text-xl sm:text-[30px] font-semibold font-mono tracking-tight text-[#191C1E] leading-none sm:leading-[21px] mt-1 break-all">{returnedKode}</span>
             </div>
 
             <div className="w-full flex flex-col gap-2">

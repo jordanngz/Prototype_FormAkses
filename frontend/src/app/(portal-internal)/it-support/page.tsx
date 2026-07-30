@@ -14,6 +14,13 @@ interface TicketItem {
   tanggalMulai?: string;
   tanggalSelesai?: string;
   lampiranNdUrl?: string;
+  remarks?: {
+    nama: string;
+    role: string;
+    status: string;
+    catatan: string;
+    tanggal: string;
+  }[];
 }
 
 export default function ItSupportPortal() {
@@ -28,6 +35,7 @@ export default function ItSupportPortal() {
   const [rejectReason, setRejectReason] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [buktiFile, setBuktiFile] = useState<File | null>(null);
 
   useEffect(() => {
     const fetchQueue = async () => {
@@ -117,21 +125,25 @@ export default function ItSupportPortal() {
     }
 
     try {
+      const formData = new FormData();
+      formData.append('CatatanEksekusi', Object.entries(executionNotes)
+        .map(([idx, note]) => {
+          const items = activeItem.deskripsi.split('|');
+          const itemTitle = items[parseInt(idx)]?.trim() || `Item ${idx}`;
+          return `[${itemTitle}]\n${note}`;
+        })
+        .join('\n\n') + (approveNote ? `\n\n[Remarks Tambahan]\n${approveNote}` : ''));
+        
+      if (buktiFile) {
+        formData.append('Bukti', buktiFile);
+      }
+
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/tickets/${activeItem.kodePengajuan}/resolve`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          CatatanEksekusi: Object.entries(executionNotes)
-            .map(([idx, note]) => {
-              const items = activeItem.deskripsi.split('|');
-              const itemTitle = items[parseInt(idx)]?.trim() || `Item ${idx}`;
-              return `[${itemTitle}]\n${note}`;
-            })
-            .join('\n\n') + (approveNote ? `\n\n[Remarks Tambahan]\n${approveNote}` : '')
-        })
+        body: formData
       });
 
       if (!res.ok) {
@@ -155,6 +167,7 @@ export default function ItSupportPortal() {
       }
       setExecutionNotes({});
       setApproveNote("");
+      setBuktiFile(null);
     } catch (err) {
       console.error(err);
       alert("Terjadi kesalahan jaringan.");
@@ -164,24 +177,34 @@ export default function ItSupportPortal() {
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-background">
       {/* Header */}
-      <header className="bg-card border-b border-outline px-6 py-4 flex justify-between items-center shadow-sm z-10 shrink-0">
-        <div className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-3xl">terminal</span>
-          <div>
-            <h1 className="font-heading text-xl font-bold text-foreground">IT Support Workspace</h1>
-            <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">Eksekusi Tiket</p>
+      <header className="bg-[#FAF9F6] border-b border-[#CAC4D0] py-4 sm:py-0 sm:h-[76px] flex flex-col sm:flex-row items-stretch sm:items-center px-4 sm:px-6 justify-between flex-shrink-0 z-10 gap-4 sm:gap-0">
+        <div className="flex justify-between items-center sm:w-auto w-full">
+          <div className="flex flex-col items-start sm:mr-8 text-left">
+            <h1 className="font-['Public_Sans'] font-bold text-lg sm:text-[20px] leading-tight sm:leading-[28px] text-[#D4AF37] tracking-[-0.5px]">IT Support Workspace</h1>
+            <span className="font-['Public_Sans'] font-semibold text-[10px] leading-[15px] tracking-[1px] text-[#4A4A4A] uppercase">Eksekusi Tiket</span>
           </div>
+          
+          <Link href="/login" className="sm:hidden flex items-center justify-center p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border border-red-100">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </Link>
         </div>
-        <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-background border border-outline rounded-md text-sm font-bold text-muted-foreground hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-lg">logout</span> Logout
+        
+        <div className="flex items-center gap-6 sm:ml-8 lg:ml-16 justify-start w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <span className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 sm:border-0 sm:pb-0 whitespace-nowrap">Persetujuan</span>
+          <Link href="/it-support/history" className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#939393] hover:text-[#111827] transition-colors pb-1 sm:pb-0 whitespace-nowrap">Riwayat</Link>
+        </div>
+
+        <Link href="/login" className="hidden sm:flex items-center justify-center gap-2 px-4 py-1.5 border border-[#CAC4D0] rounded hover:bg-gray-100 transition-colors text-black">
+          <span className="material-symbols-outlined text-[16px]">logout</span>
+          <span className="font-['Public_Sans'] font-medium text-[14px]">Logout</span>
         </Link>
       </header>
 
       {/* Split Screen Layout */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col md:flex-row flex-1 overflow-hidden relative">
         
         {/* Left Sidebar: Master List */}
-        <aside className="w-[30%] bg-card border-r border-outline flex flex-col z-0">
+        <aside className={`w-full md:w-[30%] bg-card md:border-r border-b md:border-b-0 border-outline flex-col z-0 md:h-auto ${activeItem ? 'hidden md:flex' : 'flex h-full'}`}>
           <div className="p-4 border-b border-outline bg-background/50">
             <h2 className="font-bold flex items-center gap-2 text-sm uppercase tracking-widest text-muted-foreground">
               Antrean Eksekusi ({queue.length})
@@ -198,9 +221,11 @@ export default function ItSupportPortal() {
               </div>
             ) : (
               <div className="divide-y divide-outline">
-                {queue.map((item) => (
+                {queue.map((item, index) => (
                   <div 
                     key={item.kodePengajuan}
+                    id={`queue-item-${index}`}
+                    data-testid="queue-item"
                     onClick={() => setActiveItem(item)}
                     className={`p-4 cursor-pointer transition-colors ${
                       activeItem?.kodePengajuan === item.kodePengajuan 
@@ -224,9 +249,16 @@ export default function ItSupportPortal() {
         </aside>
 
         {/* Right Content: Detail & Execution Work Area */}
-        <main className="flex-1 bg-background flex flex-col relative z-0 overflow-y-auto">
+        <main className={`flex-1 bg-background flex-col relative z-0 overflow-y-auto ${activeItem ? 'flex' : 'hidden md:flex'}`}>
           {activeItem ? (
-            <div className="p-8 max-w-4xl mx-auto w-full">
+            <div className="flex flex-col h-full w-full pb-20">
+              <div className="md:hidden flex items-center p-4 border-b border-outline bg-background sticky top-0 z-20 w-full shadow-sm">
+                <button onClick={() => setActiveItem(null)} className="flex items-center gap-2 font-bold text-muted-foreground hover:text-foreground">
+                  <span className="material-symbols-outlined">arrow_back</span>
+                  Kembali ke Antrean
+                </button>
+              </div>
+              <div className="p-4 sm:p-8 max-w-4xl mx-auto w-full">
               
               {/* Request Summary Info */}
               <div className="bg-card border border-outline rounded-xl p-6 shadow-sm mb-8">
@@ -234,10 +266,10 @@ export default function ItSupportPortal() {
                   <span className="material-symbols-outlined">verified_user</span>
                   <span className="text-xs font-bold uppercase tracking-widest">Approved for Execution</span>
                 </div>
-                <h2 className="font-heading text-3xl font-bold mb-2">{activeItem.tipeLayanan}</h2>
-                <p className="text-muted-foreground mb-6 font-mono text-sm">{activeItem.kodePengajuan}</p>
+                <h2 className="font-heading text-xl sm:text-3xl font-bold mb-2">{activeItem.tipeLayanan}</h2>
+                <p className="text-muted-foreground mb-6 font-mono text-xs sm:text-sm">{activeItem.kodePengajuan}</p>
                 
-                <div className="grid grid-cols-2 gap-4 border-t border-outline pt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-outline pt-6">
                   <div>
                     <p className="text-xs text-muted-foreground uppercase font-bold mb-1">Pemohon & NIK</p>
                     <p className="font-medium">{activeItem.requester}</p>
@@ -278,30 +310,55 @@ export default function ItSupportPortal() {
                 </div>
 
                 {activeItem.lampiranNdUrl && (
-                  <div className="mt-4 bg-background border border-outline rounded-lg p-4 flex items-center justify-between">
+                  <div className="mt-4 bg-background border border-outline rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="material-symbols-outlined text-3xl text-primary">picture_as_pdf</span>
                       <div>
                         <p className="font-bold text-sm">Nota Dinas Lampiran</p>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                       <button 
                         onClick={() => {
                           setPdfUrl(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}#toolbar=0&navpanes=0&view=FitH`);
                           setShowPdfModal(true);
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors text-xs font-bold w-fit"
+                        className="flex items-center justify-center gap-2 px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 rounded-md hover:bg-primary/20 transition-colors text-xs font-bold w-full sm:w-fit"
                       >
                         <span className="material-symbols-outlined text-sm">visibility</span> Preview
                       </button>
-                      <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-1.5 bg-background border border-outline text-muted-foreground rounded-md hover:bg-card hover:text-foreground transition-colors text-xs font-bold w-fit">
+                      <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-3 py-1.5 bg-background border border-outline text-muted-foreground rounded-md hover:bg-card hover:text-foreground transition-colors text-xs font-bold w-full sm:w-fit">
                         <span className="material-symbols-outlined text-sm">download</span> Download
                       </a>
                     </div>
                   </div>
                 )}
               </div>
+
+              {activeItem.remarks && activeItem.remarks.length > 0 && (
+                <div className="bg-card border border-outline rounded-xl p-6 shadow-sm mb-8">
+                  <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary">history</span>
+                    Catatan Sebelumnya
+                  </h3>
+                  <div className="space-y-4">
+                    {activeItem.remarks.map((remark, idx) => (
+                      <div key={idx} className="bg-background border border-outline rounded-lg p-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <div>
+                            <p className="font-bold">{remark.nama} <span className="text-muted-foreground font-normal">({remark.role})</span></p>
+                            <p className="text-xs text-muted-foreground">{new Date(remark.tanggal + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                          </div>
+                          <span className={`px-2 py-1 text-xs font-bold rounded-sm uppercase tracking-widest ${remark.status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                            {remark.status}
+                          </span>
+                        </div>
+                        <p className="text-sm mt-2 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Execution Work Area Form */}
               <div className="bg-card border border-primary/30 rounded-xl p-6 shadow-md relative overflow-hidden">
@@ -346,11 +403,24 @@ export default function ItSupportPortal() {
 
                 <div className="mb-8">
                   <label className="block text-sm font-bold mb-2">Unggah Bukti (Opsional)</label>
-                  <div className="border-2 border-dashed border-outline bg-background hover:bg-card hover:border-primary transition-colors rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer text-center">
+                  <label className="border-2 border-dashed border-outline bg-background hover:bg-card hover:border-primary transition-colors rounded-lg p-8 flex flex-col items-center justify-center cursor-pointer text-center relative overflow-hidden">
+                    <input 
+                      type="file" 
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          setBuktiFile(e.target.files[0]);
+                        }
+                      }}
+                    />
                     <span className="material-symbols-outlined text-4xl text-muted-foreground mb-2">cloud_upload</span>
-                    <p className="font-bold text-sm">Drag & drop file bukti (Screenshot / PDF) di sini</p>
-                    <p className="text-xs text-muted-foreground mt-1">atau klik untuk memilih file</p>
-                  </div>
+                    <p className="font-bold text-sm">
+                      {buktiFile ? buktiFile.name : "Drag & drop file bukti (Screenshot / PDF) di sini"}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {buktiFile ? "Klik atau drag file lain untuk mengganti" : "atau klik untuk memilih file"}
+                    </p>
+                  </label>
                 </div>
 
                 <div className="mb-6 p-5 bg-primary/5 border border-primary/20 rounded-xl">
@@ -367,22 +437,22 @@ export default function ItSupportPortal() {
                   ></textarea>
                 </div>
 
-                <div className="flex gap-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
                   <button 
                     onClick={() => setShowRejectModal(true)}
-                    className="w-1/3 py-4 border-2 border-destructive text-destructive font-bold text-lg uppercase tracking-widest rounded-lg hover:bg-destructive hover:text-white shadow-lg transition-all flex justify-center items-center gap-2 bg-background"
+                    className="w-full sm:w-1/3 py-3 sm:py-4 border-2 border-destructive text-destructive font-bold text-base sm:text-lg uppercase tracking-widest rounded-lg hover:bg-destructive hover:text-white shadow-lg transition-all flex justify-center items-center gap-2 bg-background"
                   >
                     Tolak
                   </button>
                   <button 
                     onClick={handleResolve}
-                    className="w-2/3 py-4 bg-primary text-white font-bold text-lg uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2"
+                    className="w-full sm:w-2/3 py-3 sm:py-4 bg-primary text-white font-bold text-base sm:text-lg uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2"
                   >
                     <span className="material-symbols-outlined">task_alt</span> Submit & Selesai
                   </button>
                 </div>
               </div>
-
+              </div>
             </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center text-muted-foreground">

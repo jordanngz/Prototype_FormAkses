@@ -160,31 +160,35 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-[#F9FAFB]" onClick={() => showFilterMenu && setShowFilterMenu(false)}>
       {/* Header */}
-      <header className="bg-[#FAF9F6] border-b border-[#CAC4D0] h-[76px] flex items-center px-6 justify-between flex-shrink-0">
-        <div className="flex items-center">
-          <div className="flex flex-col items-start mr-8">
-            <h1 className="font-['Public_Sans'] font-bold text-[20px] leading-[28px] text-[#D4AF37] tracking-[-0.5px]">{title}</h1>
+      <header className="bg-[#FAF9F6] border-b border-[#CAC4D0] py-4 sm:py-0 sm:h-[76px] flex flex-col sm:flex-row items-stretch sm:items-center px-4 sm:px-6 justify-between flex-shrink-0 gap-4 sm:gap-0">
+        <div className="flex justify-between items-center sm:w-auto w-full">
+          <div className="flex flex-col items-start sm:mr-8 text-left">
+            <h1 className="font-['Public_Sans'] font-bold text-lg sm:text-[20px] leading-tight sm:leading-[28px] text-[#D4AF37] tracking-[-0.5px]">{title}</h1>
             <span className="font-['Public_Sans'] font-semibold text-[10px] leading-[15px] tracking-[1px] text-[#4A4A4A] uppercase">{subtitle}</span>
           </div>
           
-          <div className="flex items-center gap-5 ml-16">
-            <Link href={approvalLink} className="font-['Public_Sans'] font-bold text-[20px] text-[#939393] hover:text-[#111827] transition-colors">Approval</Link>
-            <span className="font-['Public_Sans'] font-bold text-[20px] text-[#D4AF37]">History</span>
-          </div>
+          <Link href="/login" className="sm:hidden flex items-center justify-center p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border border-red-100">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </Link>
+        </div>
+        
+        <div className="flex items-center gap-6 sm:ml-8 lg:ml-16 justify-start w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <Link href={approvalLink} className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#939393] hover:text-[#111827] transition-colors pb-1 sm:pb-0 whitespace-nowrap">Persetujuan</Link>
+          <span className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 sm:border-0 sm:pb-0 whitespace-nowrap">Riwayat</span>
         </div>
 
-        <Link href="/login" className="flex items-center gap-2 px-4 py-1.5 border border-[#CAC4D0] rounded hover:bg-gray-100 transition-colors">
+        <Link href="/login" className="hidden sm:flex items-center justify-center gap-2 px-4 py-1.5 border border-[#CAC4D0] rounded hover:bg-gray-100 transition-colors text-black">
           <span className="material-symbols-outlined text-[16px]">logout</span>
           <span className="font-['Public_Sans'] font-medium text-[14px]">Logout</span>
         </Link>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col p-8 max-w-[1440px] mx-auto w-full overflow-hidden">
-        <h1 className="font-['Noto_Serif'] font-bold text-[30px] leading-[36px] text-[#111827] mb-8">Riwayat Pengajuan</h1>
+      <main className="flex-1 flex flex-col p-4 sm:p-8 max-w-[1440px] mx-auto w-full overflow-hidden">
+        <h1 className="font-['Noto_Serif'] font-bold text-2xl sm:text-[30px] leading-tight sm:leading-[36px] text-[#111827] mb-6 sm:mb-8 text-center sm:text-left">Riwayat Pengajuan</h1>
 
         {/* Filters and Search */}
-        <div className="flex justify-between items-center bg-white p-4 border border-[#E5E7EB] border-b-0 rounded-t-lg">
+        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center bg-white p-4 border border-[#E5E7EB] border-b-0 rounded-t-lg gap-4 sm:gap-0">
           <div className="relative w-full max-w-[600px]">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] text-[18px]">search</span>
             <input 
@@ -195,17 +199,17 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
               className="w-full pl-10 pr-4 py-2 border border-[#D1D5DB] rounded-md text-sm outline-none focus:border-[#D4AF37]"
             />
           </div>
-          <div className="relative ml-4" onClick={(e) => e.stopPropagation()}>
+          <div className="relative sm:ml-4 w-full sm:w-auto" onClick={(e) => e.stopPropagation()}>
             <button 
               onClick={() => setShowFilterMenu(!showFilterMenu)}
-              className="flex items-center gap-2 px-4 py-2 border border-[#D1D5DB] bg-white rounded-[6px] text-[#374151] font-medium text-[14px] leading-[20px] hover:bg-gray-50 h-[38px] min-w-[91.78px] justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 border border-[#D1D5DB] bg-white rounded-[6px] text-[#374151] font-medium text-[14px] leading-[20px] hover:bg-gray-50 h-[38px] min-w-[91.78px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
             >
               <span className="material-symbols-outlined text-[16px]">filter_list</span>
               {filterStatus === "All" ? "Filter" : filterStatus}
             </button>
             
             {showFilterMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E5E7EB] rounded-md shadow-lg z-50 py-1 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="absolute right-0 left-0 sm:left-auto mt-2 w-full sm:w-48 bg-white border border-[#E5E7EB] rounded-md shadow-lg z-50 py-1 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                 <button 
                   onClick={() => selectFilter("All")}
                   className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors flex items-center justify-between ${filterStatus === "All" ? "bg-gray-50 text-[#D4AF37] font-semibold" : "text-[#374151]"}`}
@@ -293,8 +297,9 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
           </div>
 
           {/* Pagination */}
-          <div className="flex justify-between items-center p-6 border-t border-[#E5E7EB] bg-white mt-auto flex-shrink-0">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row justify-between items-center p-4 sm:p-6 border-t border-[#E5E7EB] bg-white mt-auto flex-shrink-0 gap-4 sm:gap-0">
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-center">
+              <span className="text-sm text-[#9CA3AF] mr-2">Tampilkan:</span>
               {[10, 20, 50].map((size) => (
                 <button 
                   key={size}
@@ -305,33 +310,37 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-[#9CA3AF] mr-4">Showing {(page - 1) * pageSize + 1} to Math.min(page * pageSize, totalItems) of {totalItems}</span>
-              <button 
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="w-8 h-8 flex items-center justify-center rounded border border-[#E5E7EB] text-[#9CA3AF] disabled:opacity-50 hover:bg-gray-50"
-              >
-                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
-              </button>
-              
-              {Array.from({ length: totalPages }).map((_, i) => (
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto justify-center">
+              <span className="text-sm text-[#9CA3AF] mb-2 sm:mb-0 sm:mr-4">Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, totalItems)} of {totalItems}</span>
+              <div className="flex items-center gap-1 sm:gap-2">
                 <button 
-                  key={i}
-                  onClick={() => setPage(i + 1)}
-                  className={`w-8 h-8 flex items-center justify-center rounded text-sm font-medium transition-colors ${page === i + 1 ? 'bg-[#D4AF37] text-white' : 'text-[#6B7280] hover:bg-gray-100'}`}
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="w-8 h-8 flex items-center justify-center rounded border border-[#E5E7EB] text-[#9CA3AF] disabled:opacity-50 hover:bg-gray-50"
                 >
-                  {i + 1}
+                  <span className="material-symbols-outlined text-[18px]">chevron_left</span>
                 </button>
-              ))}
+                
+                {Array.from({ length: totalPages }).map((_, i) => (
+                  <button 
+                    key={i}
+                    onClick={() => setPage(i + 1)}
+                    className={`hidden sm:flex w-8 h-8 items-center justify-center rounded text-sm font-medium transition-colors ${page === i + 1 ? 'bg-[#D4AF37] text-white' : 'text-[#6B7280] hover:bg-gray-100'}`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                
+                <span className="sm:hidden text-sm font-medium text-[#374151] px-2">{page} / {totalPages}</span>
 
-              <button 
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="w-8 h-8 flex items-center justify-center rounded border border-[#E5E7EB] text-[#9CA3AF] disabled:opacity-50 hover:bg-gray-50"
-              >
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-              </button>
+                <button 
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  className="w-8 h-8 flex items-center justify-center rounded border border-[#E5E7EB] text-[#9CA3AF] disabled:opacity-50 hover:bg-gray-50"
+                >
+                  <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -342,19 +351,19 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="bg-white rounded-lg shadow-2xl w-full max-w-[768px] max-h-[90vh] flex flex-col border border-[#E5E7EB]">
             {/* Modal Header */}
-            <div className="flex justify-between items-center p-4 px-6 bg-[#F9FAFB] border-b border-[#E5E7EB] flex-shrink-0">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 px-6 bg-[#F9FAFB] border-b border-[#E5E7EB] flex-shrink-0 gap-3 sm:gap-0">
               <div className="flex items-center gap-3">
                 {getStatusIcon(selectedItem.status)}
-                <h2 className="font-['Noto_Serif'] font-bold text-2xl text-[#111827]">
+                <h2 className="font-['Noto_Serif'] font-bold text-xl sm:text-2xl text-[#111827]">
                   {selectedItem.status === 'SELESAI' ? 'Disetujui' : selectedItem.status === 'DITOLAK' ? 'Ditolak' : 'Diproses'}
                 </h2>
               </div>
-              {getBadge(selectedItem.status)}
+              <div className="self-start sm:self-auto">{getBadge(selectedItem.status)}</div>
             </div>
 
             {/* Modal Body */}
-            <div className="p-8 flex flex-col gap-8 overflow-y-auto custom-scrollbar">
-              <div className="grid grid-cols-2 gap-y-8 gap-x-12">
+            <div className="p-4 sm:p-8 flex flex-col gap-6 sm:gap-8 overflow-y-auto custom-scrollbar">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-y-8 sm:gap-x-12">
                 <div>
                   <p className="text-xs font-semibold tracking-[1.2px] uppercase text-[#6B7280] mb-1">Reference Code</p>
                   <p className="text-lg font-medium text-[#111827]">{selectedItem.kodePengajuan}</p>
@@ -431,6 +440,16 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
                           <div className="text-base text-[#15803D] italic mt-1">
                             {formatText(trackingData.ticket.catatanEksekusi || 'Selesai tanpa catatan')}
                           </div>
+                          {trackingData.ticket.buktiUrl && (
+                            <a 
+                              href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${trackingData.ticket.buktiUrl}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 bg-[#15803D]/10 text-[#15803D] border border-[#15803D]/20 rounded-md hover:bg-[#15803D]/20 transition-colors text-xs font-bold w-fit"
+                            >
+                              <span className="material-symbols-outlined text-sm">visibility</span> Lihat Bukti Eksekusi
+                            </a>
+                          )}
                         </div>
                       </>
                     )}
@@ -440,10 +459,10 @@ export default function HistoryApproval({ role, title, subtitle, approvalLink }:
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-[#F9FAFB] p-5 px-8 flex justify-end border-t border-[#F3F4F6] flex-shrink-0">
+            <div className="bg-[#F9FAFB] p-4 sm:p-5 px-6 sm:px-8 flex justify-end border-t border-[#F3F4F6] flex-shrink-0">
               <button 
                 onClick={() => setSelectedItem(null)}
-                className="bg-[#C5A02B] text-white px-10 py-3 rounded-md font-semibold hover:bg-[#A38221] transition-colors shadow-sm"
+                className="w-full sm:w-auto bg-[#C5A02B] text-white px-10 py-3 rounded-md font-semibold hover:bg-[#A38221] transition-colors shadow-sm"
               >
                 Tutup
               </button>

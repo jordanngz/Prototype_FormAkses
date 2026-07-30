@@ -15,6 +15,13 @@ interface ApprovalItem {
   tanggalMulai?: string;
   tanggalSelesai?: string;
   lampiranNdUrl?: string;
+  remarks?: {
+    nama: string;
+    role: string;
+    status: string;
+    catatan: string;
+    tanggal: string;
+  }[];
 }
 
 const STATUS_NAMES: Record<string, string> = {
@@ -133,20 +140,20 @@ export default function DirekturPortal() {
 
   if (activeItem) {
     return (
-      <div className="flex flex-col min-h-screen bg-background relative pb-28">
-        <header className="bg-card px-8 py-5 flex justify-between items-center shadow-sm sticky top-0 z-10 border-b border-outline">
-          <button onClick={() => setActiveItem(null)} className="flex items-center gap-2 text-muted-foreground hover:text-foreground font-bold">
-            <span className="material-symbols-outlined">arrow_back</span> Kembali
+      <div className="flex flex-col min-h-screen bg-background relative pb-40 sm:pb-28">
+        <header className="bg-card px-4 sm:px-8 py-4 sm:py-5 flex flex-wrap sm:flex-nowrap justify-between items-center shadow-sm sticky top-0 z-10 border-b border-outline gap-2">
+          <button onClick={() => setActiveItem(null)} className="flex items-center gap-1 sm:gap-2 text-muted-foreground hover:text-foreground font-bold text-sm sm:text-base">
+            <span className="material-symbols-outlined text-sm sm:text-base">arrow_back</span> Kembali
           </button>
-          <div className="text-center">
-            <h1 className="font-heading text-xl font-bold">Persetujuan Direksi</h1>
-            <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">{activeItem.kodePengajuan}</p>
+          <div className="text-center flex-1 order-3 w-full sm:w-auto sm:order-none sm:flex-none mt-2 sm:mt-0">
+            <h1 className="font-heading text-lg sm:text-xl font-bold">Persetujuan Direksi</h1>
+            <p className="text-muted-foreground text-[10px] sm:text-xs font-bold uppercase tracking-widest">{activeItem.kodePengajuan}</p>
           </div>
-          <div className="w-24"></div> {/* Spacer for centering */}
+          <div className="w-auto sm:w-24 text-right"></div> {/* Spacer for centering on desktop */}
         </header>
 
-        <main className="max-w-4xl mx-auto w-full p-8 mt-6">
-          <div className="bg-card border border-outline rounded-xl p-10 shadow-sm mb-8">
+        <main className="max-w-4xl mx-auto w-full p-4 sm:p-8 mt-4 sm:mt-6">
+          <div className="bg-card border border-outline rounded-xl p-5 sm:p-10 shadow-sm mb-8">
             <div className="flex items-center gap-3 mb-8">
               {activeItem.status === ROLE_TO_STATUS[userRole] ? (
                 <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-blue-200">
@@ -159,9 +166,9 @@ export default function DirekturPortal() {
               )}
             </div>
             
-            <h2 className="font-heading text-4xl font-bold mb-8">{activeItem.tipeLayanan}</h2>
+            <h2 className="font-heading text-2xl sm:text-4xl font-bold mb-6 sm:mb-8">{activeItem.tipeLayanan}</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 mb-8 sm:mb-10">
               <div>
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Pemohon & NIK</p>
                 <p className="font-bold text-2xl">{activeItem.requester}</p>
@@ -205,6 +212,31 @@ export default function DirekturPortal() {
               </div>
             </div>
 
+            {activeItem.remarks && activeItem.remarks.length > 0 && (
+              <div className="mb-10">
+                <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary">history</span>
+                  Catatan Sebelumnya
+                </h3>
+                <div className="space-y-4">
+                  {activeItem.remarks.map((remark, idx) => (
+                    <div key={idx} className="bg-background border border-outline rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <p className="font-bold">{remark.nama} <span className="text-muted-foreground font-normal">({remark.role})</span></p>
+                          <p className="text-xs text-muted-foreground">{new Date(remark.tanggal + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                        </div>
+                        <span className={`px-2 py-1 text-xs font-bold rounded-sm uppercase tracking-widest ${remark.status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                          {remark.status}
+                        </span>
+                      </div>
+                      <p className="text-sm mt-2 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {activeItem.status === ROLE_TO_STATUS[userRole] && (
               <div className="mb-10">
                 <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
@@ -227,25 +259,25 @@ export default function DirekturPortal() {
             <div className="mb-10">
               <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2">Dokumen Nota Dinas</h3>
               {activeItem.lampiranNdUrl ? (
-                <div className="bg-background/50 border border-outline rounded-lg p-6 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <span className="material-symbols-outlined text-4xl text-primary">picture_as_pdf</span>
+                <div className="bg-background/50 border border-outline rounded-lg p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <span className="material-symbols-outlined text-3xl sm:text-4xl text-primary">picture_as_pdf</span>
                     <div>
-                      <p className="font-bold">Nota_Dinas_Terlampir</p>
-                      <p className="text-sm text-muted-foreground">Pilih aksi di bawah</p>
+                      <p className="font-bold text-sm sm:text-base break-all">Nota_Dinas_Terlampir</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">Pilih aksi di bawah</p>
                     </div>
                   </div>
-                  <div className="flex gap-3">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
                     <button 
                       onClick={() => {
                         setPdfUrl(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}#toolbar=0&navpanes=0&view=FitH`);
                         setShowPdfModal(true);
                       }}
-                      className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 font-bold transition-colors"
+                      className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 font-bold transition-colors w-full sm:w-auto text-sm"
                     >
                       <span className="material-symbols-outlined text-sm">visibility</span> Preview
                     </button>
-                    <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-background border border-primary text-primary rounded-md hover:bg-primary/5 font-bold transition-colors">
+                    <a href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${activeItem.lampiranNdUrl}`} download target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-4 py-2 bg-background border border-primary text-primary rounded-md hover:bg-primary/5 font-bold transition-colors w-full sm:w-auto text-sm">
                       <span className="material-symbols-outlined text-sm">download</span> Download
                     </a>
                   </div>
@@ -300,17 +332,17 @@ export default function DirekturPortal() {
 
         {/* Sticky Bottom Bar with Giant Buttons */}
         {activeItem.status === ROLE_TO_STATUS[userRole] && (
-          <div className="fixed bottom-0 left-0 w-full p-6 pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-background via-background/95 to-transparent">
-            <div className="max-w-4xl w-full flex gap-4 pointer-events-auto">
+          <div className="fixed bottom-0 left-0 w-full p-4 sm:p-6 pt-8 sm:pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-background via-background/95 to-transparent">
+            <div className="max-w-4xl w-full flex flex-col sm:flex-row gap-3 sm:gap-4 pointer-events-auto">
                 <button 
                   onClick={() => setShowRejectModal(true)}
-                  className="w-1/3 h-16 border-2 border-destructive text-destructive font-bold text-xl uppercase tracking-widest rounded-lg bg-background hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2 shadow-lg"
+                  className="w-full sm:w-1/3 h-12 sm:h-16 border-2 border-destructive text-destructive font-bold text-base sm:text-xl uppercase tracking-widest rounded-lg bg-background hover:bg-destructive hover:text-white transition-all flex justify-center items-center gap-2 shadow-lg"
                 >
                   Tolak
                 </button>
                 <button 
                   onClick={() => handleAction('APPROVED')}
-                  className="w-2/3 h-16 bg-primary text-white font-bold text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
+                  className="w-full sm:w-2/3 h-14 sm:h-16 bg-primary text-white font-bold text-base sm:text-xl uppercase tracking-widest rounded-lg hover:bg-[#b88500] shadow-xl shadow-primary/25 transition-all flex justify-center items-center gap-2"
                 >
                   Setujui Permintaan <span className="material-symbols-outlined">check_circle</span>
                 </button>
@@ -396,21 +428,32 @@ export default function DirekturPortal() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="bg-card px-8 py-5 flex justify-between items-center shadow-sm border-b border-outline">
-        <div className="flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-3xl">gavel</span>
-          <div>
-            <h1 className="font-heading text-2xl font-bold text-foreground">Dashboard Direktur</h1>
-            <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">Persetujuan Layanan</p>
+      {/* Header */}
+      <header className="bg-[#FAF9F6] border-b border-[#CAC4D0] py-4 sm:py-0 sm:h-[76px] flex flex-col sm:flex-row items-stretch sm:items-center px-4 sm:px-6 justify-between flex-shrink-0 z-10 gap-4 sm:gap-0">
+        <div className="flex justify-between items-center sm:w-auto w-full">
+          <div className="flex flex-col items-start sm:mr-8 text-left">
+            <h1 className="font-['Public_Sans'] font-bold text-lg sm:text-[20px] leading-tight sm:leading-[28px] text-[#D4AF37] tracking-[-0.5px]">Dashboard Direktur</h1>
+            <span className="font-['Public_Sans'] font-semibold text-[10px] leading-[15px] tracking-[1px] text-[#4A4A4A] uppercase">Persetujuan Layanan</span>
           </div>
+          
+          <Link href="/login" className="sm:hidden flex items-center justify-center p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border border-red-100">
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </Link>
         </div>
-        <Link href="/login" className="flex items-center gap-2 px-4 py-2 bg-background border border-outline rounded-md text-sm font-bold text-muted-foreground hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-lg">logout</span> Logout
+        
+        <div className="flex items-center gap-6 sm:ml-8 lg:ml-16 justify-start w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <span className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 sm:border-0 sm:pb-0 whitespace-nowrap">Persetujuan</span>
+          <Link href="/direktur/history" className="font-['Public_Sans'] font-bold text-base sm:text-[20px] text-[#939393] hover:text-[#111827] transition-colors pb-1 sm:pb-0 whitespace-nowrap">Riwayat</Link>
+        </div>
+
+        <Link href="/login" className="hidden sm:flex items-center justify-center gap-2 px-4 py-1.5 border border-[#CAC4D0] rounded hover:bg-gray-100 transition-colors text-black">
+          <span className="material-symbols-outlined text-[16px]">logout</span>
+          <span className="font-['Public_Sans'] font-medium text-[14px]">Logout</span>
         </Link>
       </header>
 
-      <main className="flex-1 p-8 md:p-12 max-w-7xl mx-auto w-full">
-        <h2 className="font-heading text-3xl font-bold mb-8">Antrean Persetujuan ({queue.length})</h2>
+      <main className="flex-1 p-4 sm:p-8 md:p-12 max-w-7xl mx-auto w-full">
+        <h2 className="font-heading text-xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center sm:text-left">Antrean Persetujuan ({queue.length})</h2>
         
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -425,9 +468,11 @@ export default function DirekturPortal() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {queue.map(item => (
+            {queue.map((item, index) => (
               <div 
                 key={item.kodePengajuan} 
+                id={`queue-card-${index}`}
+                data-testid="queue-card"
                 onClick={() => setActiveItem(item)}
                 className="bg-card border border-outline rounded-xl p-6 cursor-pointer hover:border-primary hover:shadow-lg transition-all group relative overflow-hidden"
               >

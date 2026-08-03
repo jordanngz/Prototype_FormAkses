@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FormAcces.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4d0913921155c86b0c4d706a2b13606ecbf9a3c6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+63b12b3774270356dfa4ea2ac1463f435d0947bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("FormAcces.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FormAcces.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

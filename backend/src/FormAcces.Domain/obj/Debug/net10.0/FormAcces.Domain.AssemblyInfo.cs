@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FormAcces.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+af8d4cd4358147936c897a463b60d9e3e6d89f6d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+63b12b3774270356dfa4ea2ac1463f435d0947bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("FormAcces.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FormAcces.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

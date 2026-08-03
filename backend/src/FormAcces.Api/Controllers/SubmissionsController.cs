@@ -134,5 +134,62 @@ namespace FormAcces.Api.Controllers
                 .ToListAsync();
             return Ok(list);
         }
+
+        [HttpGet("history")]
+        [Authorize]
+        public async Task<IActionResult> GetHistory([FromQuery] string search = "", [FromQuery] string filter = "All", [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        {
+            var query = _context.Submissions.Include(s => s.User).AsQueryable();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(s => 
+                    s.KodePengajuan.Contains(search) || 
+                    (s.NamaPemohon != null && s.NamaPemohon.Contains(search)) ||
+                    s.User.Nama.Contains(search) ||
+                    (s.Deskripsi != null && s.Deskripsi.Contains(search)) ||
+                    (s.TipeLayanan != null && s.TipeLayanan.Contains(search))
+                );
+            }
+
+            if (filter != "All")
+            {
+                if (filter == "Disetujui")
+                    query = query.Where(s => s.Status == "SELESAI");
+                else if (filter == "Ditolak")
+                    query = query.Where(s => s.Status == "DITOLAK");
+                else if (filter == "Diproses")
+                    query = query.Where(s => s.Status != "SELESAI" && s.Status != "DITOLAK");
+            }
+
+            var totalItems = await query.CountAsync();
+            var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+
+            var list = await query
+                .OrderByDescending(s => s.TanggalPengajuan)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(s => new {
+                    s.KodePengajuan, 
+                    Layanan = s.TipeLayanan, 
+                    s.Deskripsi, 
+                    Tanggal = s.TanggalPengajuan, 
+                    Pemohon = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon,
+                    s.Nik, 
+                    s.Group, 
+                    s.JenisPermintaan, 
+                    s.TanggalMulai, 
+                    s.TanggalSelesai, 
+                    s.Status,
+                    Posisi = s.Status
+                })
+                .ToListAsync();
+
+            return Ok(new {
+                data = list,
+                totalPages,
+                totalItems
+            });
+        }
     }
 }

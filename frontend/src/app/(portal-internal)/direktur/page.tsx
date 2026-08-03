@@ -41,7 +41,16 @@ const ROLE_TO_STATUS: Record<string, string> = {
   'KadivOpsTI': 'PENDING_KADIV_OPSTI',
   'DirekturGroupPOT': 'PENDING_DG_POT',
   'dg': 'PENDING_DG_UKER',
-  'DGKhusus': 'PENDING_DG_UKER'
+  'dg_uker': 'PENDING_DG_UKER',
+  'DGKhusus': 'PENDING_DG_UKER',
+  'de_uker': 'PENDING_DE_UKER',
+  'de': 'PENDING_DE_UKER',
+  'sekretaris': 'PENDING_SEKRETARIS',
+  'sekre': 'PENDING_SEKRETARIS',
+  'dg_sdm': 'PENDING_DG_SDM',
+  'kadiv_opsti': 'PENDING_KADIV_OPSTI',
+  'kadiv_ops_ti': 'PENDING_KADIV_OPSTI',
+  'dg_pot': 'PENDING_DG_POT'
 };
 
 export default function DirekturPortal() {
@@ -59,9 +68,11 @@ export default function DirekturPortal() {
 
   useEffect(() => {
     const userStr = localStorage.getItem('user');
+    let currentRole = "";
     if (userStr) {
       const user = JSON.parse(userStr);
       setUserRole(user.role);
+      currentRole = user.role;
     }
 
     const fetchQueue = async () => {
@@ -84,7 +95,31 @@ export default function DirekturPortal() {
         }
 
         const data: ApprovalItem[] = await res.json();
-        setQueue(data);
+        
+        // Find the target status case-insensitively
+        const normalizedRole = currentRole.toLowerCase().trim();
+        let targetStatus = '';
+        for (const [key, value] of Object.entries(ROLE_TO_STATUS)) {
+          if (key.toLowerCase() === normalizedRole) {
+            targetStatus = value;
+            break;
+          }
+        }
+        
+        // Fallback for known role prefixes just in case
+        if (!targetStatus) {
+            if (normalizedRole.includes('de') || normalizedRole.includes('eksekutif')) targetStatus = 'PENDING_DE_UKER';
+            else if (normalizedRole.includes('dg') || normalizedRole.includes('groupunitkerja')) targetStatus = 'PENDING_DG_UKER';
+            else if (normalizedRole.includes('sdm')) targetStatus = 'PENDING_DG_SDM';
+            else if (normalizedRole.includes('ops') || normalizedRole.includes('ti')) targetStatus = 'PENDING_KADIV_OPSTI';
+            else if (normalizedRole.includes('pot')) targetStatus = 'PENDING_DG_POT';
+            else if (normalizedRole.includes('sekretaris')) targetStatus = 'PENDING_SEKRETARIS';
+        }
+
+        const filteredData = targetStatus ? data.filter((item: ApprovalItem) => item.status === targetStatus) : data;
+        
+        console.log('Role:', currentRole, 'Target Status:', targetStatus, 'Filtered Data:', filteredData);
+        setQueue(filteredData);
       } catch (error) {
         console.error('Error fetching director queue', error);
       } finally {

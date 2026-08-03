@@ -125,25 +125,23 @@ export default function ItSupportPortal() {
     }
 
     try {
-      const formData = new FormData();
-      formData.append('CatatanEksekusi', Object.entries(executionNotes)
+      const catatanEksekusi = Object.entries(executionNotes)
         .map(([idx, note]) => {
           const items = activeItem.deskripsi.split('|');
           const itemTitle = items[parseInt(idx)]?.trim() || `Item ${idx}`;
           return `[${itemTitle}]\n${note}`;
         })
-        .join('\n\n') + (approveNote ? `\n\n[Remarks Tambahan]\n${approveNote}` : ''));
-        
-      if (buktiFile) {
-        formData.append('Bukti', buktiFile);
-      }
+        .join('\n\n') + (approveNote ? `\n\n[Remarks Tambahan]\n${approveNote}` : '');
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/tickets/${activeItem.kodePengajuan}/resolve`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
         },
-        body: formData
+        body: JSON.stringify({
+          CatatanEksekusi: catatanEksekusi
+        })
       });
 
       if (!res.ok) {

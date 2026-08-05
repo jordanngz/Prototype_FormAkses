@@ -24,6 +24,12 @@ services:
     volumes:
       - ./backend:/app
       - backend_nuget:/root/.nuget
+      - /app/src/FormAcces.Api/bin
+      - /app/src/FormAcces.Api/obj
+      - /app/src/FormAcces.Application/bin
+      - /app/src/FormAcces.Application/obj
+      - /app/src/FormAcces.Infrastructure/bin
+      - /app/src/FormAcces.Infrastructure/obj
     command: dotnet watch run --no-launch-profile
     environment:
       DOTNET_USE_POLLING_FILE_WATCHER: 1
@@ -59,3 +65,4 @@ volumes:
   backend_nuget:
   frontend_node_modules:
   frontend_next:
+

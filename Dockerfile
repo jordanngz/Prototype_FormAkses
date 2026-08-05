@@ -14,13 +14,15 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS backend-builder
 WORKDIR /app/backend
 
-# Copy csproj and restore as distinct layers
-COPY backend/src/FormAcces.Api/*.csproj ./
-RUN dotnet restore
+# Copy csproj files for all backend projects to preserve dependency structure during restore
+COPY backend/src/FormAcces.Api/*.csproj ./src/FormAcces.Api/
+COPY backend/src/FormAcces.Application/*.csproj ./src/FormAcces.Application/
+COPY backend/src/FormAcces.Infrastructure/*.csproj ./src/FormAcces.Infrastructure/
+RUN dotnet restore ./src/FormAcces.Api/FormAcces.Api.csproj
 
-# Copy the rest of the backend code and build
-COPY backend/src/FormAcces.Api/ ./
-RUN dotnet publish -c Release -o /app/backend/out
+# Copy the rest of the backend source code and build
+COPY backend/src/ ./src/
+RUN dotnet publish ./src/FormAcces.Api/FormAcces.Api.csproj -c Release -o /app/backend/out
 
 # Stage 3: Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
@@ -41,7 +43,7 @@ COPY --from=backend-builder /app/backend/out ./backend/
 # Create a startup script to run both applications concurrently
 RUN echo '#!/bin/sh' > /app/start.sh && \
     echo 'echo "Starting Backend on port 8080..."' >> /app/start.sh && \
-    echo 'cd /app/backend && dotnet FormAcces.Api.dll & ' >> /app/start.sh && \
+    echo 'cd /app/backend && dotnet FormAcces.Api.dll &' >> /app/start.sh && \
     echo 'echo "Starting Frontend on port 3000..."' >> /app/start.sh && \
     echo 'cd /app/frontend && PORT=3000 HOSTNAME="0.0.0.0" node server.js' >> /app/start.sh && \
     chmod +x /app/start.sh
@@ -54,3 +56,4 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 ENV NEXT_PUBLIC_API_URL=http://localhost:8080
 
 CMD ["/app/start.sh"]
+

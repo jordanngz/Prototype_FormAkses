@@ -159,7 +159,7 @@ export default function TrackingPage() {
         if (trail.status === 'REJECTED') {
           steps.push({
             title: dStep.title,
-            desc: `Ditolak: ${trail.catatan}`,
+            desc: trail.catatan,
             date: trail.tanggal,
             status: 'REJECTED',
             isRejected: true
@@ -356,12 +356,16 @@ export default function TrackingPage() {
                           {/* Left Side (Desktop) */}
                           <div className="hidden md:flex w-[347px] justify-end">
                             {isLeft && (
-                              <div className={`w-[347px] p-6 rounded-xl flex flex-col items-start text-left border ${isRejected ? 'bg-red-50 border-red-200' : 'bg-[#F9FAFB] border-[#F3F4F6]'}`}>
-                                <h4 className={`text-[16px] font-bold ${isRejected ? 'text-red-700' : 'text-[#1F2937]'}`}>{step.title}</h4>
-                                <div className={`w-full text-[12px] mt-1 flex justify-start ${isRejected ? 'text-red-600 font-medium' : 'text-[#6B7280]'}`}>
-                                  {formatText(step.desc, (step as any).tipeLayanan, 'left')}
+                              <div className={`w-[347px] p-6 rounded-xl flex flex-col items-start text-left border ${isRejected ? 'bg-[#FEF2F2] border-y-[#FECACA] border-r-[#FECACA] border-l-4 border-l-[#DC2626]' : 'bg-[#F9FAFB] border-[#F3F4F6]'}`}>
+                                <div className="flex justify-between items-start w-full gap-2">
+                                  <h4 className="text-[16px] font-bold text-[#1F2937]">
+                                    {step.title} {isRejected && <span className="text-[#DC2626] font-bold">(REJECTED)</span>}
+                                  </h4>
+                                  {step.date && <span className="text-[12px] text-[#4B5563] shrink-0">{new Date(step.date + 'Z').toLocaleString('id-ID')}</span>}
                                 </div>
-                                {step.date && <span className="text-[10px] font-medium text-[#9CA3AF] mt-2">{new Date(step.date + 'Z').toLocaleString('id-ID')}</span>}
+                                <div className={`w-full mt-3 flex justify-start ${isRejected ? 'text-[14px] text-[#4B5563]' : 'text-[12px] text-[#6B7280]'}`}>
+                                  {isRejected ? `"${step.desc}"` : formatText(step.desc, (step as any).tipeLayanan, 'left')}
+                                </div>
                               </div>
                             )}
                           </div>
@@ -388,12 +392,16 @@ export default function TrackingPage() {
                           {/* Right Side (Desktop) + Mobile Content */}
                           <div className="flex-1 md:w-[347px] flex justify-start">
                             {(!isLeft || true) /* on mobile, always show on right */ && (
-                                <div className={`md:${!isLeft ? 'flex' : 'hidden'} w-full md:w-[347px] p-6 rounded-xl flex-col items-start text-left border ${isRejected ? 'bg-red-50 border-red-200' : 'bg-[#F9FAFB] border-[#F3F4F6]'}`}>
-                                <h4 className={`text-[16px] font-bold ${isRejected ? 'text-red-700' : 'text-[#1F2937]'}`}>{step.title}</h4>
-                                <div className={`w-full text-[12px] mt-1 flex justify-start ${isRejected ? 'text-red-600 font-medium' : 'text-[#6B7280]'}`}>
-                                  {formatText(step.desc, (step as any).tipeLayanan, 'left')}
+                                <div className={`md:${!isLeft ? 'flex' : 'hidden'} w-full md:w-[347px] p-6 rounded-xl flex-col items-start text-left border ${isRejected ? 'bg-[#FEF2F2] border-y-[#FECACA] border-r-[#FECACA] border-l-4 border-l-[#DC2626]' : 'bg-[#F9FAFB] border-[#F3F4F6]'}`}>
+                                <div className="flex justify-between items-start w-full gap-2">
+                                  <h4 className="text-[16px] font-bold text-[#1F2937]">
+                                    {step.title} {isRejected && <span className="text-[#DC2626] font-bold">(REJECTED)</span>}
+                                  </h4>
+                                  {step.date && <span className="text-[12px] text-[#4B5563] shrink-0">{new Date(step.date + 'Z').toLocaleString('id-ID')}</span>}
                                 </div>
-                                {step.date && <span className="text-[10px] font-medium text-[#9CA3AF] mt-2">{new Date(step.date + 'Z').toLocaleString('id-ID')}</span>}
+                                <div className={`w-full mt-3 flex justify-start ${isRejected ? 'text-[14px] text-[#4B5563]' : 'text-[12px] text-[#6B7280]'}`}>
+                                  {isRejected ? `"${step.desc}"` : formatText(step.desc, (step as any).tipeLayanan, 'left')}
+                                </div>
                               </div>
                             )}
                           </div>

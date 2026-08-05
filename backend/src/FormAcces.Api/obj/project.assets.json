@@ -2436,19 +2436,19 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "C:\\Users\\BRAVO\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/app/src/FormAcces.Api/FormAcces.Api.csproj",
+      "projectUniqueName": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Api\\FormAcces.Api.csproj",
       "projectName": "FormAcces.Api",
-      "projectPath": "/app/src/FormAcces.Api/FormAcces.Api.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/app/src/FormAcces.Api/obj/",
+      "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Api\\FormAcces.Api.csproj",
+      "packagesPath": "C:\\Users\\BRAVO\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Api\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\BRAVO\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -2461,11 +2461,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "/app/src/FormAcces.Application/FormAcces.Application.csproj": {
-              "projectPath": "/app/src/FormAcces.Application/FormAcces.Application.csproj"
+            "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj": {
+              "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Application\\FormAcces.Application.csproj"
             },
-            "/app/src/FormAcces.Infrastructure/FormAcces.Infrastructure.csproj": {
-              "projectPath": "/app/src/FormAcces.Infrastructure/FormAcces.Infrastructure.csproj"
+            "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Infrastructure\\FormAcces.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\BRAVO\\Documents\\LPS\\Dump_prototype\\backend\\src\\FormAcces.Infrastructure\\FormAcces.Infrastructure.csproj"
             }
           }
         }
@@ -2527,7 +2527,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.302/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

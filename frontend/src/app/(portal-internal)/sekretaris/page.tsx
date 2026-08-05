@@ -25,6 +25,8 @@ interface QueueItem {
 
 export default function SekretarisPortal() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [activeItem, setActiveItem] = useState<QueueItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -94,6 +96,24 @@ export default function SekretarisPortal() {
     }
   };
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
+
+  const filteredQueue = queue.filter(item => {
+    if (!debouncedSearch) return true;
+    const searchLower = debouncedSearch.toLowerCase();
+    return (
+      (item.kodePengajuan || "").toLowerCase().includes(searchLower) ||
+      (item.requester || "").toLowerCase().includes(searchLower) ||
+      (item.tipeLayanan || "").toLowerCase().includes(searchLower) ||
+      (item.deskripsi || "").toLowerCase().includes(searchLower)
+    );
+  });
+
   return (
     <div className="flex flex-col flex-1 h-screen overflow-hidden">
       {/* Header */}
@@ -127,7 +147,7 @@ export default function SekretarisPortal() {
           <div className="flex flex-col items-start p-4 gap-4 w-full h-[106px] border-b border-[#F3F4F6]">
             <div className="flex flex-row items-center gap-2 w-full">
               <span className="material-symbols-outlined text-[#D4AF37] text-[20px]">inbox</span>
-              <h2 className="font-['Inter'] font-bold text-[14px] leading-[20px] text-[#1F2937]">Antrean Masuk ({queue.length})</h2>
+              <h2 className="font-['Inter'] font-bold text-[14px] leading-[20px] text-[#1F2937]">Antrean Masuk ({filteredQueue.length})</h2>
             </div>
             
             <div className="w-full h-[38px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[4px] flex items-center px-3 relative">
@@ -136,6 +156,8 @@ export default function SekretarisPortal() {
                 type="text" 
                 placeholder="Cari request..." 
                 className="w-full bg-transparent outline-none pl-7 font-['Inter'] text-[14px] text-[#1F2937] placeholder:text-[#6B7280]"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
@@ -143,10 +165,10 @@ export default function SekretarisPortal() {
           <div className="flex-1 overflow-y-auto w-full p-4 flex flex-col gap-3 bg-gray-50/50">
             {loading ? (
               <div className="text-center p-8 text-[#6B7280] animate-pulse font-['Inter'] text-[14px]">Memuat antrean...</div>
-            ) : queue.length === 0 ? (
+            ) : filteredQueue.length === 0 ? (
               <div className="text-center p-8 text-[#6B7280] font-['Inter'] text-[14px]">Tidak ada antrean saat ini.</div>
             ) : (
-              queue.map((item, index) => {
+              filteredQueue.map((item, index) => {
                 const isActive = activeItem?.kodePengajuan === item.kodePengajuan;
                 return (
                   <div 
@@ -182,7 +204,7 @@ export default function SekretarisPortal() {
 
           <div className="flex flex-col justify-center items-center py-[18.5px] px-[16px] w-full h-[57px] bg-[#F9FAFB] border-t border-[#F3F4F6] shrink-0">
             <span className="font-['Inter'] font-bold text-[9px] leading-[14px] text-[#9CA3AF] tracking-[0.9px] uppercase text-center">
-              MENAMPILKAN {queue.length} REQUEST
+              MENAMPILKAN {filteredQueue.length} REQUEST
             </span>
           </div>
         </div>
@@ -190,14 +212,14 @@ export default function SekretarisPortal() {
         {/* Right Content: Detail View */}
         <div className={`flex-1 bg-card flex-col relative z-0 overflow-y-auto ${activeItem ? 'flex' : 'hidden md:flex'}`}>
           {activeItem ? (
-            <div className="flex flex-col h-full">
+            <>
               <div className="md:hidden flex items-center p-4 border-b border-outline bg-background sticky top-0 z-20 shadow-sm">
                 <button onClick={() => setActiveItem(null)} className="flex items-center gap-2 font-bold text-muted-foreground hover:text-foreground">
                   <span className="material-symbols-outlined">arrow_back</span>
                   Kembali ke Antrean
                 </button>
               </div>
-              <div className="p-4 sm:p-10 flex-1 pb-32">
+              <div className="p-4 sm:p-10 flex-1 pb-48">
                 <div className="flex items-center gap-3 mb-6 sm:mb-8">
                   <span className="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-yellow-200">
                     Menunggu Review
@@ -325,7 +347,7 @@ export default function SekretarisPortal() {
               </div>
 
               {/* Sticky Bottom Bar with Giant Buttons */}
-              <div className="sticky sm:absolute bottom-0 left-0 w-full p-4 sm:p-6 pt-8 sm:pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-card via-card/95 to-transparent">
+              <div className="sticky bottom-0 left-0 w-full p-4 sm:p-6 pt-12 sm:pt-16 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-card via-card/95 to-transparent">
                 <div className="max-w-4xl w-full flex flex-col sm:flex-row gap-3 sm:gap-4 pointer-events-auto">
                     <button 
                       onClick={() => setShowRejectModal(true)}
@@ -341,7 +363,7 @@ export default function SekretarisPortal() {
                     </button>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
             <div className="flex flex-col h-full items-center justify-center text-muted-foreground">
               <div className="w-24 h-24 bg-background border border-outline rounded-full flex items-center justify-center mb-6">

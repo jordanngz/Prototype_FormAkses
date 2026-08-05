@@ -57,7 +57,7 @@ export default function SekretarisPortal() {
           setQueue(data);
         }
       } catch (e) {
-        console.error("Failed to fetch queue", e);
+        console.warn("Failed to fetch queue:", e);
       } finally {
         setLoading(false);
       }
@@ -91,7 +91,7 @@ export default function SekretarisPortal() {
         alert('Gagal memproses pengajuan.');
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Error processing action:", e);
       alert('Terjadi kesalahan jaringan.');
     }
   };
@@ -274,25 +274,30 @@ export default function SekretarisPortal() {
 
                 {activeItem.remarks && activeItem.remarks.length > 0 && (
                   <div className="mb-10">
-                    <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary">history</span>
+                    <h3 className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[#F97316]">history</span>
                       Catatan Sebelumnya
                     </h3>
                     <div className="space-y-4">
-                      {activeItem.remarks.map((remark, idx) => (
-                        <div key={idx} className="bg-background border border-outline rounded-lg p-4">
-                          <div className="flex justify-between items-start mb-2">
-                            <div>
-                              <p className="font-bold">{remark.nama} <span className="text-muted-foreground font-normal">({remark.role})</span></p>
-                              <p className="text-xs text-muted-foreground">{new Date(remark.tanggal + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                      {activeItem.remarks.map((remark, idx) => {
+                        const dateObj = new Date(remark.tanggal + 'Z');
+                        const dateStr = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                        const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+                        return (
+                          <div key={idx} className="bg-[#F8FAFC] border border-outline rounded-lg p-4">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-bold text-[#1F2937] text-[15px]">{remark.nama} <span className="text-muted-foreground font-normal text-sm">({remark.role})</span></p>
+                                <p className="text-[12px] text-muted-foreground mt-1">{`${dateStr}, ${timeStr}`}</p>
+                              </div>
+                              <span className={`px-3 py-1 text-[11px] font-bold rounded-[4px] uppercase tracking-widest border ${remark.status === 'APPROVED' ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]' : 'bg-red-50 text-red-600 border-red-200'}`}>
+                                {remark.status}
+                              </span>
                             </div>
-                            <span className={`px-2 py-1 text-xs font-bold rounded-sm uppercase tracking-widest ${remark.status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                              {remark.status}
-                            </span>
+                            <p className="text-[14px] mt-3 text-[#374151] whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
                           </div>
-                          <p className="text-sm mt-2 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

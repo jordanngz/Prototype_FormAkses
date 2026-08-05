@@ -115,7 +115,7 @@ namespace FormAcces.Api.Controllers
                 submission.TanggalPengajuan,
                 Requester = string.IsNullOrEmpty(submission.NamaPemohon) ? submission.User.Nama : submission.NamaPemohon,
                 Trails = trails,
-                Ticket = ticket != null ? new { ticket.CatatanEksekusi, ticket.TanggalSelesai, Executor = ticket.Executor.Nama } : null
+                Ticket = ticket != null ? new { ticket.CatatanEksekusi, ticket.TanggalSelesai, Executor = ticket.Executor.Nama, BuktiUrl = ticket.BuktiUrl } : null
             });
         }
 
@@ -129,7 +129,17 @@ namespace FormAcces.Api.Controllers
                 .OrderByDescending(s => s.TanggalPengajuan)
                 .Select(s => new { 
                     s.KodePengajuan, s.TipeLayanan, s.Deskripsi, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon,
-                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl,
+                    Remarks = _context.ApprovalTrails
+                        .Where(a => a.SubmissionId == s.Id)
+                        .OrderBy(a => a.Tanggal)
+                        .Select(a => new {
+                            Nama = a.Approver.Nama,
+                            Role = a.Approver.Role,
+                            Status = a.Status,
+                            Catatan = a.Catatan,
+                            Tanggal = a.Tanggal
+                        }).ToList()
                 })
                 .ToListAsync();
             return Ok(list);

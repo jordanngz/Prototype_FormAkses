@@ -68,7 +68,7 @@ export default function TrackingPage() {
       if (res.ok) {
         const result = await res.json();
         const reqName = result.requester || "";
-        if (!reqName.toLowerCase().includes(validationName.toLowerCase().trim())) {
+        if (reqName.toLowerCase().trim() !== validationName.toLowerCase().trim()) {
           setError('Validasi gagal: Nama lengkap tidak cocok dengan pemilik tiket ini.');
         } else {
           setData(result);
@@ -293,7 +293,7 @@ export default function TrackingPage() {
             type="text" 
             value={validationName}
             onChange={(e) => setValidationName(e.target.value)}
-            placeholder="Nama Lengkap" 
+            placeholder="Nama Lengkap * (harus diisi)" 
             className="flex-1 min-w-[120px] bg-transparent border-none outline-none text-[#374151] placeholder-[#D1D5DB] text-[14px] px-2 sm:px-0 bg-gray-50 sm:bg-transparent rounded-xl sm:rounded-none py-3 sm:py-0 border border-gray-100 sm:border-none sm:block"
             required
           />
@@ -317,12 +317,12 @@ export default function TrackingPage() {
                 <h2 className="text-[24px] font-bold text-[#1F2937] tracking-[-0.6px]">{data.kodePengajuan}</h2>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                {data.ticket && (
+                {data && (
                   <button 
                     onClick={() => setShowResultModal(true)}
                     className="h-[34px] px-4 bg-[#D4A017] text-[#FFFFFF] rounded-full flex items-center justify-center text-[10px] font-bold tracking-[1px] uppercase shadow-sm hover:bg-[#b88500] transition-colors"
                   >
-                    Detail Penyelesaian
+                    Detail Pengajuan
                   </button>
                 )}
                 <div className="h-[34px] bg-[#FEFCE8] border border-[#FEF9C3] rounded-full px-4 flex items-center gap-2">
@@ -411,75 +411,196 @@ export default function TrackingPage() {
 
 
       {/* Result Modal */}
-      {showResultModal && data?.ticket && (
+      {showResultModal && data && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="relative bg-[#FFFFFF] shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] rounded-[24px] flex flex-col items-center w-full max-w-[448px] p-6 sm:p-[32px] gap-[8px] font-['Inter'] max-h-[90vh] overflow-y-auto">
             
-            {/* Background */}
-            <div className="w-[64px] h-[64px] bg-[#FEFCE8] rounded-full flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[#D4A017] text-[32px]" style={{ WebkitTextStroke: "1px #D4A017" }}>done</span>
-            </div>
-            
-            {/* Heading 3 */}
-            <div className="flex flex-col items-center pt-[16px] w-full shrink-0 mb-4">
-              <h3 className="font-['Noto_Serif'] font-normal text-xl sm:text-[24px] leading-tight sm:leading-[32px] text-center text-[#D4A017]">
-                Penyelesaian Selesai
-              </h3>
-            </div>
-            
-            {/* Container for text */}
-            <div className="flex flex-col items-start pb-[24px] w-full shrink-0">
-              <span className="font-bold text-[10px] uppercase text-[#9CA3AF] mb-1 tracking-widest text-left border-b border-gray-100 pb-1 w-full">Catatan Eksekusi</span>
-              <div className="w-full text-left">
-                {formatText(data.ticket.catatanEksekusi, data.tipeLayanan)}
-              </div>
-            </div>
-            
-            {/* Background+Border */}
-            <div className="w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-[16px] flex flex-col p-4 sm:p-[24px] gap-3 sm:gap-[16px] shrink-0 box-border">
-              {/* Row 1 */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
-                <div className="flex flex-col justify-center">
-                  <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Dikerjakan Oleh</span>
+            {data.ticket ? (
+              <>
+                {/* Background */}
+                <div className="w-[64px] h-[64px] bg-[#FEFCE8] rounded-full flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[#D4A017] text-[32px]" style={{ WebkitTextStroke: "1px #D4A017" }}>done</span>
                 </div>
-                <div className="flex flex-col justify-center">
-                  <span className="font-semibold text-sm sm:text-[16px] leading-tight sm:leading-[24px] text-[#1F2937]">{data.ticket.executor}</span>
+                
+                {/* Heading 3 */}
+                <div className="flex flex-col items-center pt-[16px] w-full shrink-0 mb-4">
+                  <h3 className="font-['Noto_Serif'] font-normal text-xl sm:text-[24px] leading-tight sm:leading-[32px] text-center text-[#D4A017]">
+                    Penyelesaian Selesai
+                  </h3>
                 </div>
-              </div>
-              
-              {/* Row 2 */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
-                <div className="flex flex-col justify-center">
-                  <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Tanggal Selesai</span>
+                
+                {/* Container for text */}
+                <div className="flex flex-col items-start pb-[24px] w-full shrink-0">
+                  <span className="font-bold text-[10px] uppercase text-[#9CA3AF] mb-1 tracking-widest text-left border-b border-gray-100 pb-1 w-full">Catatan Eksekusi</span>
+                  <div className="w-full text-left">
+                    {formatText(data.ticket.catatanEksekusi, data.tipeLayanan)}
+                  </div>
                 </div>
-                <div className="flex flex-col justify-center">
-                  <span className="font-['Liberation_Mono',monospace] font-bold text-sm sm:text-[16px] leading-tight sm:leading-[24px] tracking-[0.8px] text-[#B38612]">
-                    {new Date(data.ticket.tanggalSelesai + 'Z').toLocaleDateString('id-ID')}
-                  </span>
+                
+                {/* Background+Border */}
+                <div className="w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-[16px] flex flex-col p-4 sm:p-[24px] gap-3 sm:gap-[16px] shrink-0 box-border">
+                  {/* Row 1 */}
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                    <div className="flex flex-col justify-center">
+                      <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Dikerjakan Oleh</span>
+                    </div>
+                    <div className="flex flex-col justify-center">
+                      <span className="font-semibold text-sm sm:text-[16px] leading-tight sm:leading-[24px] text-[#1F2937]">{data.ticket.executor}</span>
+                    </div>
+                  </div>
+                  
+                  {/* Row 2 */}
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                    <div className="flex flex-col justify-center">
+                      <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Tanggal Selesai</span>
+                    </div>
+                    <div className="flex flex-col justify-center">
+                      <span className="font-['Liberation_Mono',monospace] font-bold text-sm sm:text-[16px] leading-tight sm:leading-[24px] tracking-[0.8px] text-[#B38612]">
+                        {new Date(data.ticket.tanggalSelesai + 'Z').toLocaleDateString('id-ID')}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+                
+                {/* Buttons */}
+                <div className="flex flex-col items-start pt-4 sm:pt-[24px] gap-3 sm:gap-[12px] w-full shrink-0">
+                  <a 
+                    href={data.ticket.buktiUrl ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${data.ticket.buktiUrl}` : '#'}
+                    target={data.ticket.buktiUrl ? "_blank" : "_self"}
+                    rel={data.ticket.buktiUrl ? "noopener noreferrer" : ""}
+                    className={`w-full h-11 sm:h-[40px] rounded-full flex items-center justify-center text-[#FFFFFF] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors ${data.ticket.buktiUrl ? 'bg-[#D4A017] hover:bg-[#b88500]' : 'bg-[#D1D5DB] cursor-not-allowed'}`}
+                    onClick={(e) => {
+                      if (!data.ticket?.buktiUrl) e.preventDefault();
+                    }}
+                  >
+                    {data.ticket.buktiUrl ? 'Lihat Bukti' : 'Tidak Ada Bukti'}
+                  </a>
+                  <button 
+                    onClick={() => setShowResultModal(false)}
+                    className="w-full h-11 sm:h-[42px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#6B7280] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase hover:bg-gray-50 transition-colors box-border"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </>
+            ) : data.status === 'DITOLAK' ? (
+              <>
+                <div className="w-[64px] h-[64px] bg-red-50 rounded-full flex items-center justify-center shrink-0">
+                  <XCircle className="w-8 h-8 text-red-500" />
+                </div>
+                <div className="flex flex-col items-center pt-[16px] w-full shrink-0 mb-4">
+                  <h3 className="font-['Noto_Serif'] font-normal text-xl sm:text-[24px] leading-tight sm:leading-[32px] text-center text-red-600">
+                    Pengajuan Ditolak
+                  </h3>
+                </div>
+                {(() => {
+                  const rejectedTrail = data.trails.find(t => t.status === 'REJECTED');
+                  return (
+                    <div className="w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-[16px] flex flex-col p-4 sm:p-[24px] gap-3 sm:gap-[16px] shrink-0 box-border">
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                        <div className="flex flex-col justify-center">
+                          <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Ditolak Oleh</span>
+                        </div>
+                        <div className="flex flex-col justify-center">
+                          <span className="font-semibold text-sm sm:text-[16px] leading-tight sm:leading-[24px] text-[#1F2937]">{rejectedTrail?.approver || '-'}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                        <div className="flex flex-col justify-center">
+                          <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Alasan Penolakan</span>
+                        </div>
+                        <div className="flex flex-col justify-center">
+                          <span className="font-medium text-sm sm:text-[14px] leading-tight sm:leading-[20px] text-red-600 text-right">{rejectedTrail?.catatan || '-'}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                        <div className="flex flex-col justify-center">
+                          <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Tanggal Penolakan</span>
+                        </div>
+                        <div className="flex flex-col justify-center">
+                          <span className="font-['Liberation_Mono',monospace] font-bold text-sm sm:text-[16px] leading-tight sm:leading-[24px] tracking-[0.8px] text-[#B38612]">
+                            {rejectedTrail?.tanggal ? new Date(rejectedTrail.tanggal + 'Z').toLocaleDateString('id-ID') : '-'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+                <div className="flex flex-col items-start pt-4 sm:pt-[24px] gap-3 sm:gap-[12px] w-full shrink-0">
+                  <button 
+                    onClick={() => setShowResultModal(false)}
+                    className="w-full h-11 sm:h-[42px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#6B7280] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase hover:bg-gray-50 transition-colors box-border"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </>
+            ) : data.status === 'PROSES_IT' ? (
+              <>
+                <div className="w-[64px] h-[64px] bg-blue-50 rounded-full flex items-center justify-center shrink-0">
+                  <Clock className="w-8 h-8 text-blue-500" />
+                </div>
+                <div className="flex flex-col items-center pt-[16px] w-full shrink-0 mb-4">
+                  <h3 className="font-['Noto_Serif'] font-normal text-xl sm:text-[24px] leading-tight sm:leading-[32px] text-center text-blue-600">
+                    Proses Eksekusi IT
+                  </h3>
+                </div>
+                <div className="w-full text-center pb-[24px] text-[#6B7280] text-sm">
+                  Pengajuan Anda sedang dalam tahap eksekusi oleh tim IT Support. Silakan tunggu informasi lebih lanjut.
+                </div>
+                <div className="w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-[16px] flex flex-col p-4 sm:p-[24px] gap-3 sm:gap-[16px] shrink-0 box-border">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                      <div className="flex flex-col justify-center">
+                        <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Status</span>
+                      </div>
+                      <div className="flex flex-col justify-center">
+                        <span className="font-semibold text-sm sm:text-[16px] leading-tight sm:leading-[24px] text-[#1F2937]">Sedang Dikerjakan</span>
+                      </div>
+                    </div>
+                </div>
+                <div className="flex flex-col items-start pt-4 sm:pt-[24px] gap-3 sm:gap-[12px] w-full shrink-0">
+                  <button 
+                    onClick={() => setShowResultModal(false)}
+                    className="w-full h-11 sm:h-[42px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#6B7280] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase hover:bg-gray-50 transition-colors box-border"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-[64px] h-[64px] bg-[#FEFCE8] rounded-full flex items-center justify-center shrink-0">
+                  <Clock className="w-8 h-8 text-[#D4A017]" />
+                </div>
+                <div className="flex flex-col items-center pt-[16px] w-full shrink-0 mb-4">
+                  <h3 className="font-['Noto_Serif'] font-normal text-xl sm:text-[24px] leading-tight sm:leading-[32px] text-center text-[#D4A017]">
+                    Menunggu Persetujuan
+                  </h3>
+                </div>
+                <div className="w-full text-center pb-[24px] text-[#6B7280] text-sm">
+                  Pengajuan Anda sedang dalam tahap persetujuan.
+                </div>
+                <div className="w-full bg-[#F9FAFB] border border-[#F3F4F6] rounded-[16px] flex flex-col p-4 sm:p-[24px] gap-3 sm:gap-[16px] shrink-0 box-border">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-1 sm:gap-0">
+                      <div className="flex flex-col justify-center">
+                        <span className="font-bold text-[10px] leading-[15px] tracking-[1px] uppercase text-[#9CA3AF]">Status Saat Ini</span>
+                      </div>
+                      <div className="flex flex-col justify-center">
+                        <span className="font-semibold text-sm sm:text-[14px] leading-tight sm:leading-[20px] text-[#1F2937] text-right">{getStatusText(data.status)}</span>
+                      </div>
+                    </div>
+                </div>
+                <div className="flex flex-col items-start pt-4 sm:pt-[24px] gap-3 sm:gap-[12px] w-full shrink-0">
+                  <button 
+                    onClick={() => setShowResultModal(false)}
+                    className="w-full h-11 sm:h-[42px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#6B7280] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase hover:bg-gray-50 transition-colors box-border"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </>
+            )}
             
-            {/* Buttons */}
-            <div className="flex flex-col items-start pt-4 sm:pt-[24px] gap-3 sm:gap-[12px] w-full shrink-0">
-              <a 
-                href={data.ticket.buktiUrl ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${data.ticket.buktiUrl}` : '#'}
-                target={data.ticket.buktiUrl ? "_blank" : "_self"}
-                rel={data.ticket.buktiUrl ? "noopener noreferrer" : ""}
-                className={`w-full h-11 sm:h-[40px] rounded-full flex items-center justify-center text-[#FFFFFF] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors ${data.ticket.buktiUrl ? 'bg-[#D4A017] hover:bg-[#b88500]' : 'bg-[#D1D5DB] cursor-not-allowed'}`}
-                onClick={(e) => {
-                  if (!data.ticket?.buktiUrl) e.preventDefault();
-                }}
-              >
-                {data.ticket.buktiUrl ? 'Lihat Bukti' : 'Tidak Ada Bukti'}
-              </a>
-              <button 
-                onClick={() => setShowResultModal(false)}
-                className="w-full h-11 sm:h-[42px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#6B7280] font-bold text-xs sm:text-[12px] leading-[16px] tracking-[1.2px] uppercase hover:bg-gray-50 transition-colors box-border"
-              >
-                Tutup
-              </button>
-            </div>
           </div>
         </div>
       )}

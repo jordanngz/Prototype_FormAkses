@@ -1,8 +1,19 @@
 
-# Playwright
+# Playwright & Node
 node_modules/
+frontend/.next/
+frontend/out/
+.next/
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# .NET Build Output
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+

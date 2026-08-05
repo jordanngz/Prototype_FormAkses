@@ -1,0 +1,12 @@
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.deps.json
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.dll
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\bin\Debug\net10.0\FormAcces.Domain.pdb
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.AssemblyInfoInputs.cache
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.AssemblyInfo.cs
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.csproj.CoreCompileInputs.cache
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.sourcelink.json
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.dll
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\refint\FormAcces.Domain.dll
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\FormAcces.Domain.pdb
+C:\Users\BRAVO\Documents\LPS\Dump_prototype\backend\src\FormAcces.Domain\obj\Debug\net10.0\ref\FormAcces.Domain.dll

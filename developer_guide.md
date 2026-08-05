@@ -23,7 +23,7 @@ Proyek ini dibangun menggunakan arsitektur modern terpisah (Decoupled Architectu
    - **Tugas**: Membungkus (containerization) seluruh aplikasi sehingga bisa dijalankan di komputer manapun hanya dengan satu perintah: `docker-compose up`. File pengaturannya ada di `docker-compose.yml`.
 
 > [!TIP]
-> Jika Anda menggunakan `docker-compose`, seluruh komponen (Frontend, Backend, dan Database) akan terjalin dalam satu jaringan terisolasi. Frontend dapat diakses di port `3000`, Backend di port `5000`, dan MySQL di `3306`.
+> Jika Anda menggunakan `docker-compose`, seluruh komponen (Frontend, Backend, dan Database) akan terjalin dalam satu jaringan terisolasi. Frontend dapat diakses di port `3000`, Backend di port `5000`, dan MySQL di `33060` (di-map ke internal `3306`).
 
 ---
 

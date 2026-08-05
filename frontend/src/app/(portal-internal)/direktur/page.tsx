@@ -60,6 +60,7 @@ export default function DirekturPortal() {
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [approveNote, setApproveNote] = useState("");
+  const [targetStatus, setTargetStatus] = useState<string>("");
   const [userRole, setUserRole] = useState<string>("");
   const [showPdfModal, setShowPdfModal] = useState(false);
   const [pdfUrl, setPdfUrl] = useState("");
@@ -90,7 +91,7 @@ export default function DirekturPortal() {
         });
 
         if (!res.ok) {
-          console.error('Failed to fetch director queue', res.status);
+          console.warn('Failed to fetch director queue:', res.status);
           return;
         }
 
@@ -118,10 +119,11 @@ export default function DirekturPortal() {
 
         const filteredData = targetStatus ? data.filter((item: ApprovalItem) => item.status === targetStatus) : data;
         
+        setTargetStatus(targetStatus);
         console.log('Role:', currentRole, 'Target Status:', targetStatus, 'Filtered Data:', filteredData);
         setQueue(filteredData);
       } catch (error) {
-        console.error('Error fetching director queue', error);
+        console.warn('Error fetching director queue:', error);
       } finally {
         setLoading(false);
       }
@@ -155,20 +157,19 @@ export default function DirekturPortal() {
 
       if (!res.ok) {
         const message = await res.text();
-        console.error('Decision API failed', res.status, message);
+        console.warn('Decision API failed:', res.status, message);
         alert('Gagal memproses keputusan. Silakan coba lagi.');
         return;
       }
 
       setQueue((current) => current.filter((q) => q.kodePengajuan !== activeItem.kodePengajuan));
-      setActiveItem(null);
       setShowRejectModal(false);
       setRejectReason('');
       setApproveNote('');
-      setSuccessMessage(`Pengajuan ${activeItem.kodePengajuan} berhasil di-${status === 'APPROVED' ? 'SETUJUI' : 'TOLAK'}.`);
+      setSuccessMessage(status === 'APPROVED' ? 'Pengajuan telah berhasil diteruskan ke Direktur untuk tahap persetujuan selanjutnya.' : 'Pengajuan telah berhasil ditolak dan dikembalikan ke pemohon.');
       setShowSuccessModal(true);
     } catch (error) {
-      console.error('Error submitting decision', error);
+      console.warn('Error submitting decision:', error);
       alert('Terjadi kesalahan jaringan. Silakan coba lagi.');
     }
   };
@@ -190,7 +191,7 @@ export default function DirekturPortal() {
         <main className="max-w-4xl mx-auto w-full p-4 sm:p-8 mt-4 sm:mt-6">
           <div className="bg-card border border-outline rounded-xl p-5 sm:p-10 shadow-sm mb-8">
             <div className="flex items-center gap-3 mb-8">
-              {activeItem.status === ROLE_TO_STATUS[userRole] ? (
+              {activeItem.status === targetStatus ? (
                 <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-widest rounded-sm border border-blue-200">
                   Menunggu Persetujuan Anda
                 </span>
@@ -225,54 +226,57 @@ export default function DirekturPortal() {
               </div>
             </div>
 
-            <div className="mb-10">
-              <h3 className="font-heading text-2xl font-bold mb-4 border-b border-outline pb-2">Detail Layanan</h3>
-              <div className="bg-background border border-outline p-6 rounded-lg">
-                <div className="mb-4 space-y-5">
-                  {activeItem.tipeLayanan.split(',').map((layanan, idx) => {
-                    const deskripsis = activeItem.deskripsi.split('|');
-                    const desc = deskripsis[idx] ? deskripsis[idx].trim() : deskripsis[0]?.trim();
-                    return (
-                      <div key={idx} className="flex flex-col gap-1 border-l-2 border-primary/40 pl-3">
-                        <span className="text-sm font-bold text-primary uppercase tracking-widest">{layanan.trim()}</span>
-                        <span className="text-sm text-foreground leading-relaxed">{desc}</span>
-                      </div>
-                    );
-                  })}
+            <div className="mb-10 flex flex-col gap-4 pt-2">
+              <h3 className="font-['Noto_Serif'] text-[20px] leading-[28px] font-bold text-[#1E293B] m-0">Detail Layanan</h3>
+              <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-[4px] p-6 flex flex-col gap-6">
+                {activeItem.tipeLayanan.split(',').map((layanan, idx) => {
+                  const deskripsis = activeItem.deskripsi.split('|');
+                  const desc = deskripsis[idx] ? deskripsis[idx].trim() : deskripsis[0]?.trim();
+                  return (
+                    <div key={idx} className="flex flex-col gap-1 border-l-[4px] border-[#BFA56A] pl-4">
+                      <span className="font-['Inter'] font-bold text-[10px] leading-[15px] text-[#BFA56A] uppercase tracking-[1px] m-0">{layanan.trim()}</span>
+                      <span className="font-['Inter'] text-[14px] leading-[20px] text-[#334155] m-0 whitespace-pre-wrap">{desc}</span>
+                    </div>
+                  );
+                })}
+                <div className="flex flex-col gap-1 border-l-[4px] border-[#BFA56A] pl-4">
+                  <span className="font-['Inter'] font-bold text-[10px] leading-[15px] text-[#94A3B8] uppercase tracking-[1px] m-0">PERIODE LAYANAN</span>
+                  <span className="font-['Inter'] text-[14px] leading-[20px] text-[#334155] m-0">
+                    {activeItem.tanggalMulai ? new Date(activeItem.tanggalMulai).toLocaleDateString('id-ID') : '-'} s.d. {activeItem.tanggalSelesai ? new Date(activeItem.tanggalSelesai).toLocaleDateString('id-ID') : '-'}
+                  </span>
                 </div>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1 mt-6 border-t border-outline/50 pt-4">Periode Layanan</p>
-                <p className="text-sm font-medium">
-                  {activeItem.tanggalMulai ? new Date(activeItem.tanggalMulai).toLocaleDateString('id-ID') : '-'} s.d. {activeItem.tanggalSelesai ? new Date(activeItem.tanggalSelesai).toLocaleDateString('id-ID') : '-'}
-                </p>
               </div>
             </div>
 
             {activeItem.remarks && activeItem.remarks.length > 0 && (
-              <div className="mb-10">
-                <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">history</span>
+              <div className="mb-10 flex flex-col gap-4">
+                <h3 className="font-['Noto_Serif'] text-[20px] leading-[28px] font-bold text-[#1E293B] m-0 p-0 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#FFB473] text-[20px]">history</span>
                   Catatan Sebelumnya
                 </h3>
-                <div className="space-y-4">
-                  {activeItem.remarks.map((remark, idx) => (
-                    <div key={idx} className="bg-background border border-outline rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <p className="font-bold">{remark.nama} <span className="text-muted-foreground font-normal">({remark.role})</span></p>
-                          <p className="text-xs text-muted-foreground">{new Date(remark.tanggal + 'Z').toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                <div className="flex flex-col gap-3">
+                  {activeItem.remarks.map((remark, idx) => {
+                    const dateObj = new Date(remark.tanggal + 'Z');
+                    const dateStr = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                    const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+                    return (
+                      <div key={idx} className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-[4px] p-4 flex flex-col gap-1 box-border">
+                        <div className="flex justify-between items-start w-full">
+                          <p className="font-['Inter'] font-bold text-[#1E293B] text-[14px] leading-[20px] m-0">{remark.nama} ({remark.role})</p>
+                          <div className={`px-2 py-[2px] rounded-[4px] border flex items-center ${remark.status === 'APPROVED' ? 'bg-[#ECFDF5] border-[#D1FAE5] text-[#059669]' : 'bg-red-50 border-red-200 text-red-600'}`}>
+                            <span className="font-['Inter'] font-bold text-[9px] leading-[14px] uppercase m-0">{remark.status}</span>
+                          </div>
                         </div>
-                        <span className={`px-2 py-1 text-xs font-bold rounded-sm uppercase tracking-widest ${remark.status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                          {remark.status}
-                        </span>
+                        <p className="font-['Inter'] text-[10px] leading-[15px] text-[#94A3B8] m-0">{`${dateStr}, ${timeStr}`}</p>
+                        <p className="font-['Inter'] text-[14px] leading-[20px] text-[#334155] mt-1 m-0 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
                       </div>
-                      <p className="text-sm mt-2 whitespace-pre-wrap">{remark.catatan || <span className="italic text-muted-foreground">Tidak ada catatan.</span>}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {activeItem.status === ROLE_TO_STATUS[userRole] && (
+            {activeItem.status === targetStatus && (
               <div className="mb-10">
                 <h3 className="font-heading text-xl font-bold mb-4 border-b border-outline pb-2 flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary">rate_review</span>
@@ -366,7 +370,7 @@ export default function DirekturPortal() {
         </main>
 
         {/* Sticky Bottom Bar with Giant Buttons */}
-        {activeItem.status === ROLE_TO_STATUS[userRole] && (
+        {activeItem.status === targetStatus && (
           <div className="fixed bottom-0 left-0 w-full p-4 sm:p-6 pt-8 sm:pt-12 z-50 flex justify-center pointer-events-none bg-gradient-to-t from-background via-background/95 to-transparent">
             <div className="max-w-4xl w-full flex flex-col sm:flex-row gap-3 sm:gap-4 pointer-events-auto">
                 <button 
@@ -387,21 +391,33 @@ export default function DirekturPortal() {
 
         {/* Reject Modal */}
         {showRejectModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-card w-full max-w-lg rounded-xl p-8 shadow-2xl">
-              <h2 className="font-heading text-2xl font-bold mb-2">Tolak Pengajuan</h2>
-              <p className="text-muted-foreground mb-6">Silakan berikan alasan penolakan untuk dikembalikan ke pemohon.</p>
+          <div className="fixed inset-0 bg-[rgba(255,255,255,0.002)] shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] z-[150] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-[#FFFFFF] rounded-[12px] max-w-[448px] w-full p-[32px] flex flex-col items-center gap-2 relative isolate animate-in fade-in zoom-in-95 duration-200">
+              <div className="w-[80px] h-[80px] bg-[#FEF2F2] rounded-full flex justify-center items-center flex-shrink-0">
+                <span className="material-symbols-outlined text-[40px] text-[#EF4444]">close</span>
+              </div>
+              <div className="w-full pt-[16px] flex flex-col items-center">
+                <h3 className="font-['Noto_Serif'] font-bold text-[24px] leading-[32px] text-center text-[#0F172A] m-0">Tolak Pengajuan</h3>
+              </div>
+              <div className="w-full flex flex-col items-center">
+                <p className="font-['Inter'] text-[14px] leading-[20px] text-center text-[#64748B] m-0">Silakan berikan alasan penolakan untuk memberikan informasi kepada pemohon.</p>
+              </div>
               
-              <textarea 
-                className="w-full bg-background border border-outline rounded-lg p-4 mb-6 focus:border-primary outline-none min-h-[120px]"
-                placeholder="Alasan penolakan..."
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-              ></textarea>
+              <div className="w-full pt-[16px] flex flex-col items-start gap-2">
+                <label className="font-['Inter'] font-bold text-[10px] leading-[15px] uppercase tracking-[0.25px] text-[#475569] m-0">ALASAN PENOLAKAN (WAJIB)</label>
+                <div className="w-full bg-[#FFFFFF] border border-[#E2E8F0] rounded-[6px] p-[16px] min-h-[120px] box-border">
+                  <textarea 
+                    className="w-full h-[80px] bg-transparent outline-none font-['Inter'] text-[14px] leading-[20px] text-[#334155] resize-none"
+                    placeholder="Tuliskan alasan penolakan di sini..."
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                  ></textarea>
+                </div>
+              </div>
               
-              <div className="flex justify-end gap-3">
-                <button onClick={() => setShowRejectModal(false)} className="px-6 py-3 font-bold text-muted-foreground hover:text-foreground">Batal</button>
-                <button onClick={() => handleAction('REJECTED')} className="px-6 py-3 bg-destructive text-white font-bold rounded-md hover:bg-red-600">Konfirmasi Penolakan</button>
+              <div className="w-full pt-[24px] flex justify-center items-start flex-row gap-[12px]">
+                <button onClick={() => setShowRejectModal(false)} className="w-full flex justify-center items-center py-[12px] px-[24px] border border-[#CBD5E1] rounded-[8px] font-['Inter'] font-bold text-[14px] leading-[20px] text-[#475569] hover:bg-gray-50 transition-colors">Batal</button>
+                <button onClick={() => handleAction('REJECTED')} className="w-full flex justify-center items-center py-[12px] px-[24px] bg-[#EF4444] rounded-[8px] font-['Inter'] font-bold text-[14px] leading-[20px] text-[#FFFFFF] hover:bg-red-600 transition-colors">Konfirmasi Tolak</button>
               </div>
             </div>
           </div>
@@ -441,16 +457,23 @@ export default function DirekturPortal() {
 
         {/* Success Modal */}
         {showSuccessModal && (
-          <div className="fixed inset-0 bg-black/50 z-[150] flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-background rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-outline animate-in zoom-in-95 duration-200">
-              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="material-symbols-outlined text-4xl">check_circle</span>
+          <div className="fixed inset-0 bg-[rgba(255,255,255,0.002)] shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] z-[150] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-[#FFFFFF] rounded-[12px] max-w-[448px] w-full p-[32px] flex flex-col items-center gap-2 relative isolate animate-in fade-in zoom-in-95 duration-200">
+              <div className="w-[80px] h-[80px] bg-[#F0FDF4] rounded-full flex justify-center items-center flex-shrink-0">
+                <span className="material-symbols-outlined text-[40px] text-[#22C55E]">check</span>
               </div>
-              <h3 className="font-heading font-bold text-xl mb-2">Berhasil!</h3>
-              <p className="text-muted-foreground text-sm mb-6">{successMessage}</p>
+              <div className="w-full pt-[16px] flex flex-col items-center">
+                <h3 className="font-['Noto_Serif'] font-bold text-[24px] leading-[32px] text-center text-[#0F172A] m-0">Berhasil Diteruskan</h3>
+              </div>
+              <div className="w-full pb-[24px] flex flex-col items-center">
+                <p className="font-['Inter'] text-[16px] leading-[24px] text-center text-[#64748B] m-0">{successMessage}</p>
+              </div>
               <button 
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-[#b88500] transition-colors uppercase tracking-widest text-sm"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setActiveItem(null);
+                }}
+                className="w-full py-[12px] px-[24px] bg-[#C5A044] text-[#FFFFFF] font-['Inter'] font-bold text-[14px] leading-[20px] rounded-[8px] flex justify-center items-center hover:bg-[#b88500] transition-colors"
               >
                 Tutup
               </button>
@@ -530,7 +553,7 @@ export default function DirekturPortal() {
                     {new Date(item.tanggalPengajuan + 'Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
                   </span>
                   
-                  {item.status === ROLE_TO_STATUS[userRole] ? (
+                  {item.status === targetStatus ? (
                     <span className="text-primary font-bold text-sm uppercase tracking-widest flex items-center gap-1 group-hover:underline">
                       Review <span className="material-symbols-outlined text-sm">arrow_forward</span>
                     </span>

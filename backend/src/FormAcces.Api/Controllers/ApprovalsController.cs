@@ -19,7 +19,7 @@ namespace FormAcces.Api.Controllers
         }
 
         [HttpGet("queue")]
-        [Authorize(Roles = "DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT,dg,DGKhusus")]
+        [Authorize(Roles = "Sekretaris,sekre,DirekturGroupUnitKerja,dg_uker,DirekturEksekutifUnitKerja,de_uker,de,DirekturGroupSDM,dg_sdm,KadivOpsTI,kadiv_opsti,kadiv_ops_ti,DirekturGroupPOT,dg_pot,dg,DGKhusus")]
         public async Task<IActionResult> GetDirectorQueue()
         {
             var role = User.FindFirstValue(ClaimTypes.Role);
@@ -29,7 +29,17 @@ namespace FormAcces.Api.Controllers
                 .OrderByDescending(s => s.TanggalPengajuan)
                 .Select(s => new { 
                     s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon, s.Deskripsi, s.Status,
-                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl,
+                    Remarks = _context.ApprovalTrails
+                        .Where(a => a.SubmissionId == s.Id)
+                        .OrderBy(a => a.Tanggal)
+                        .Select(a => new {
+                            Nama = a.Approver.Nama,
+                            Role = a.Approver.Role,
+                            Status = a.Status,
+                            Catatan = a.Catatan,
+                            Tanggal = a.Tanggal
+                        }).ToList()
                 })
                 .ToListAsync();
             return Ok(list);
@@ -45,7 +55,17 @@ namespace FormAcces.Api.Controllers
                 .OrderByDescending(s => s.TanggalPengajuan)
                 .Select(s => new { 
                     s.KodePengajuan, s.TipeLayanan, s.TanggalPengajuan, Requester = string.IsNullOrEmpty(s.NamaPemohon) ? s.User.Nama : s.NamaPemohon, s.Deskripsi,
-                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl
+                    s.Nik, s.Group, s.JenisPermintaan, s.TanggalMulai, s.TanggalSelesai, s.LampiranNdUrl,
+                    Remarks = _context.ApprovalTrails
+                        .Where(a => a.SubmissionId == s.Id)
+                        .OrderBy(a => a.Tanggal)
+                        .Select(a => new {
+                            Nama = a.Approver.Nama,
+                            Role = a.Approver.Role,
+                            Status = a.Status,
+                            Catatan = a.Catatan,
+                            Tanggal = a.Tanggal
+                        }).ToList()
                 })
                 .ToListAsync();
             return Ok(list);
@@ -54,7 +74,7 @@ namespace FormAcces.Api.Controllers
         public class DecisionReq { public string Status { get; set; } = string.Empty; public string Catatan { get; set; } = string.Empty; }
 
         [HttpPost("{kode}/decision")]
-        [Authorize(Roles = "Sekretaris,DirekturGroupUnitKerja,DirekturEksekutifUnitKerja,DirekturGroupSDM,KadivOpsTI,DirekturGroupPOT,dg,DGKhusus")]
+        [Authorize(Roles = "Sekretaris,sekre,DirekturGroupUnitKerja,dg_uker,DirekturEksekutifUnitKerja,de_uker,de,DirekturGroupSDM,dg_sdm,KadivOpsTI,kadiv_opsti,kadiv_ops_ti,DirekturGroupPOT,dg_pot,dg,DGKhusus")]
         public async Task<IActionResult> MakeDecision(string kode, [FromBody] DecisionReq request)
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.Name);

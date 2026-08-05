@@ -28,7 +28,7 @@ echo.
 echo URL Akses:
 echo - Frontend : http://localhost:3000
 echo - Backend  : http://localhost:5000/swagger (Jika ada Swagger)
-echo - Database : localhost:3306 (user: root, pass: rootpassword)
+echo - Database : localhost:33060 (user: root, pass: rootpassword)
 echo ========================================================
 echo.
 echo Ketik tombol apa saja untuk melihat log aplikasi secara live...

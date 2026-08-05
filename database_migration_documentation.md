@@ -38,7 +38,7 @@ Dalam arsitektur *Modular Monolith*, kita merekomendasikan satu `ApplicationDbCo
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Port=3306;Database=form_acces_db;User=root;Password=rahasia;"
+    "DefaultConnection": "Server=localhost;Port=33060;Database=form_acces_db;User=root;Password=rootpassword;"
   }
 }
 ```
